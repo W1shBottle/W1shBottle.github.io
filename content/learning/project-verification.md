@@ -2,7 +2,7 @@
   "title": "工单项目运行与验收",
   "description": "历次实测证据、事务回滚与权限验收记录，以及后续并发/压测验收标准。",
   "date": "2026-10-21T00:00:00+08:00",
-  "lastmod": "2026-11-28T00:00:00+08:00",
+  "lastmod": "2026-12-01T00:00:00+08:00",
   "weight": 190,
   "group": "project-docs",
   "draft": false
@@ -10,7 +10,7 @@
 
 [返回项目首页](/learning/project-docs/) · [需求](/learning/project-requirements/) · [设计](/learning/project-design/)
 
-核对日期：2026-11-28。本页按时间保留历次历史测试、学习者实测反馈与验收边界；第 10—21 节为前期快照，**最新 2026-11-25 至 11-28 认证授权、乐观锁四态闭环、审计日志回滚单测及纯 Java 路线定稿核对见文末第 22、23 节**。
+核对日期：2026-12-01。本页按时间保留历次历史测试、学习者实测反馈与验收边界；第 10—21 节为前期快照，**最新 2026-11-25 至 12-01 认证授权、乐观锁四态闭环、审计日志回滚单测、动态分页与设备接口核对见文末第 22—24 节**。
 
 ## 1. 环境与构建
 
@@ -529,3 +529,14 @@ G待验：真实工具调用、歧义追问、无结果、无权、错误参数�
   - 经代码复核修正 `close` 路径前缀遗漏、4 层返回类型误写成单个 `TicketSummary`（改为 `List<TicketSummary>`）、`DatabaseTicketQueryService` 方法名重复以及 `findAllSummaries` 判空与常量左置问题；
   - 学习者重启应用在 Apifox 实测：`GET /api/v1/tickets` 下 `admin_a`/`reporter_a`/`reporter_b`/`engineer_a` 各自可见范围符合预期，`GET /api/v1/tickets/{id}` 下 `engineer_a` 查自己 `200` / 查他人 `403`，旧路径 `GET /api/db/tickets` 返回 `404`。
 - **边界与下一步**：动态筛选与分页（`PageResult<T>` + `TicketMapper.xml`）已完成前置设计，尚未编写代码；早期 `DatabaseTicketHttpTest` 仍指向 `/api/db` 路径，留待后续统一重构测试。
+
+## 24. 2026-12-01 MyBatis 动态分页与启用设备接口验收
+
+- **动态筛选与分页（第 14 周 Step 2，学习者反馈）**：
+  - 新建泛型分页模型 `PageResult<T>`，在 `application.properties` 开启 `mybatis.mapper-locations=classpath:mapper/*.xml`，编写 `TicketMapper.xml` 动态 SQL（`<sql>`/`<where>`/`<if>`/`<include>` + `CONCAT`），经 `TicketQueryRepository` → `DatabaseTicketRepository` → `DatabaseTicketQueryService`（`total == 0` 短路优化）接通 `DatabaseTicketController.findAllSummaries`；
+  - 经代码复核修正 `TicketMapper.xml` 中 `countSummaries` 的 `id` 重名与多余 `ORDER BY`/`LIMIT`，以及 Controller 中 `keyword` 误调 `TicketStatus.valueOf`、变量作用域与旧返回方法等问题；
+  - 学习者重启应用在 Apifox 实测全部通过：`admin_a` 请求 `GET /api/v1/tickets?page=1&size=2` 返回最新 2 条（`id: 6, 5`）、`total=5`、`totalPages=3`，组合筛选与角色隔离正常，`page=0`/`size=101`/`status=INVALID` 均返回 `400`。
+- **启用设备接口（第 14 周 Step 3，零模板独立完成）**：
+  - 学习者无模板独立新建 `DeviceItem`、`DeviceMapper`、`DeviceQueryService`、`DeviceController`（仅 `DeviceController` 有一行未用导入待清理）；
+  - Apifox 实测：`reporter_a` 请求 `GET /api/v1/devices` 返回 `200` 且仅含启用的 2 号空调与 3 号打印机（排除停用的 1 号投影仪），未登录返回 `401`。
+- **下一步**：给 `DatabaseTicketController` 瘦身（自定义 `LoginUser` + `@Valid` + 统一返回体 `Result<T>`），随后做 `ticket` 联合索引 `EXPLAIN` 实测。

@@ -2,7 +2,7 @@
   "title": "设备运维工单项目文档",
   "description": "纯 Java 后端（Spring Boot + MyBatis + MySQL + Redis + RabbitMQ）当前实现、接口与第 1–17 周统一进度。",
   "date": "2026-10-21T00:00:00+08:00",
-  "lastmod": "2026-11-28T00:00:00+08:00",
+  "lastmod": "2026-12-01T00:00:00+08:00",
   "weight": 160,
   "group": "project-docs",
   "draft": false
@@ -12,7 +12,7 @@
 
 围绕“设备报修 → 派单 → 处理 → 验收”持续演进的 **纯 Java 后端实战项目**（Spring Boot + MyBatis + MySQL，规划接入 Redis 与 RabbitMQ）。项目已完成从早期内存/文件控制台原型向真实数据库 Web 后端的完整切换，并清理旧文件仓库与控制台演示代码，按标准 Spring Boot 8 子包组织。
 
-文档核对日期：2026-11-28。截至 2026-11-27，真实 MySQL 已跑通 `OPEN → IN_PROGRESS → RESOLVED → CLOSED` 四态闭环、Spring Security 数据库登录（MySQL `app_user` + BCrypt）、`@PreAuthorize` 角色授权、单条详情与操作日志三角色归属隔离、创建工单自动绑定登录人、`expectedVersion` 乐观锁（`409`），以及 `ticket_action_log` 操作审计表 + `@Transactional` 事务绑定与 H2 外键失败自动回滚测试（4 项全绿）。2026-11-28 已统一按 **第 1–17 周** 编号定稿纯 Java 后端主线（当前处于 **第 14 周 A2 工程收口**，第 15–17 周依次完成 Redis、RabbitMQ 与并发部署压测），不采用 Spring AI，AI / Agent 能力留待二期以独立 Python（FastAPI + LangGraph）服务对接本项目。
+文档核对日期：2026-12-01。截至 2026-12-01，真实 MySQL 已跑通 `OPEN → IN_PROGRESS → RESOLVED → CLOSED` 四态闭环、Spring Security 数据库登录（MySQL `app_user` + BCrypt）、`@PreAuthorize` 角色授权、`/api/v1/tickets` 路径收口与下线无权限调试接口、`TicketMapper.xml` 动态筛选分页（`PageResult<T>`）与三角色归属隔离、零模板独立交付 `GET /api/v1/devices` 启用设备查询、创建工单自动绑定登录人、`expectedVersion` 乐观锁（`409`），以及 `ticket_action_log` 操作审计表 + `@Transactional` 事务绑定与 H2 外键失败自动回滚测试（4 项全绿）。当前处于统一 **第 14 周 A2 工程收口**，第 15–17 周依次完成 Redis、RabbitMQ 与并发部署压测；不采用 Spring AI，AI / Agent 能力留待二期以独立 Python（FastAPI + LangGraph）服务对接本项目。
 
 ## 项目文档
 
@@ -38,12 +38,13 @@
 - `dto/`：`CreateDatabaseTicketRequest`、`AssignTicketRequest`、`ResolveTicketRequest`、`CloseTicketRequest`、`TicketInsert`、`TicketSummary`、`TicketActionLogItem`、`AppUser`、`ErrorResponse`。
 - `exception/`：`GlobalExceptionHandler` 统一处理不可读请求体（400）、参数类型不匹配（400）、`ResponseStatusException`（保留原状态码）及数据库约束冲突（400）。
 
-## 当前已接通的 HTTP 接口（截至 2026-11-28）
+## 当前已接通的 HTTP 接口（截至 2026-12-01）
 
 | 请求 | 权限与核心行为 | 实测证据 |
 | --- | --- | --- |
+| `GET /api/v1/devices` | `ADMIN` / `REPORTER` / `ENGINEER`；返回 `enabled = 1` 的可报修启用设备列表（`ORDER BY id ASC`） | `reporter_a` 200（仅 2 号空调、3 号打印机，排除停用 1 号投影仪），未登录 401 |
 | `POST /api/v1/tickets` | `REPORTER` / `ADMIN`；从 `Authentication` 自动取 `reporterId`，MyBatis INSERT + `@Options` 回填自增主键并返回 201 | `engineer_a` 403、`reporter_a` 201 自动绑 `reporterId=1`、`reporter_b` 查该单 403 |
-| `GET /api/v1/tickets` | `ADMIN` / `REPORTER` / `ENGINEER`；SQL `WHERE` 三角色归属隔离（`ADMIN` 看全部、`REPORTER` 按 `reporter_id`、`ENGINEER` 按 `assignee_id`），按 `id DESC` 排序 | `admin_a` / `reporter_a` / `reporter_b` / `engineer_a` 各自范围正确，旧路径 `/api/db/tickets` 已 404 |
+| `GET /api/v1/tickets` | `ADMIN` / `REPORTER` / `ENGINEER`；`TicketMapper.xml` 动态 SQL 支持 `status`/`keyword`/`page`/`size` 组合筛选与 `PageResult<T>` 分页，强制三角色 SQL `WHERE` 隔离并按 `id DESC` 排序 | `page=1&size=2` 返回最新 2 条（`total=5`、`totalPages=3`），组合筛选与角色隔离正常，`page=0`/`size=101`/`status=INVALID` 均 400 |
 | `GET /api/v1/tickets/{id}` | `ADMIN` / `REPORTER` / `ENGINEER`；返回 `TicketSummary`（含 `version`、`reporterId`、`assigneeId`），三角色归属隔离 | `admin_a` 200、`reporter_b` 200、`reporter_a` 越权 403、`engineer_a` 自己 200 / 他人 403、未知 404 |
 | `POST /api/v1/tickets/{id}/assign` | `ADMIN`；校验 `OPEN`、目标启用工程师与 `expectedVersion`，成功转为 `IN_PROGRESS`、版本 +1 并同事务写 `ASSIGN` 日志 | 4 号/5 号工单实测 400/403/404/409/200，错版本不写假日志 |
 | `POST /api/v1/tickets/{id}/resolve` | `ENGINEER`；校验当前登录工程师为工单指派人、`IN_PROGRESS` 与 `expectedVersion`，成功转为 `RESOLVED`、版本 +1 并写 `RESOLVE` 日志 | `admin_a` 403、非指派单 403、旧版本 409、正确版本 200 |
@@ -99,8 +100,7 @@ JavaProject/
 
 ## 已知限制（当前待收口项）
 
-- `GET /api/v1/tickets` 已完成三角色归属隔离，下一步通过 MyBatis XML 补齐 `status`/`keyword`/`page`/`size` 动态筛选与 `PageResult<T>` 分页，并补齐 `/api/v1/devices`。
-- `DatabaseTicketController` 目前直接注入 `UserMapper` 并存在较多手动判空与回查分支，待引入 `@Valid`、自定义 `LoginUser`、统一返回体 `Result<T>` 并将异常分类下沉到 `Service`。
+- `DatabaseTicketController` 目前直接注入 `UserMapper` 并存在较多手动判空与回查分支，待引入自定义 `LoginUser`、`@Valid`、统一返回体 `Result<T>` 并将异常分类下沉到 `Service`。
 - 认证目前为 HTTP Basic + 临时关闭 CSRF，待第 15 周升级为 Spring Security + JWT + Redis 登录态管理。
 - `ticket` 联合索引、`ticket_action_log.note` 处理说明列、创建 `X-Request-Id` 幂等防重、OpenAPI 接口文档、SLF4J + MDC 日志、可执行 Fat JAR、Redis 缓存与 RabbitMQ 异步通知/死信超时告警均列入下方第 14–17 周计划逐步落地。
 
@@ -117,4 +117,4 @@ JavaProject/
 | 并发测试、部署与压测交付 | 第 17 周 | 真实 MySQL 隔离回滚与多线程并发派单测试、Docker Compose 一键编排与 Linux 排错、缓存前后压测对比、《架构与接口设计文档》（含微服务演进方案） | 多线程并发派单仅 1 次成功其余 409、一键拉起全套服务与真实压测记录 |
 | 二期独立 Python Agent（后置 O02–O04） | 二期按需 | 另起独立 `ops-agent-py`（FastAPI + LangGraph），复用本项目 OpenAPI / JWT / 乐观锁 / Redis / RabbitMQ | 不阻挡纯 Java 后端交付，二期完成后形成双栈能力 |
 
-**下一项亲手任务（第 14 周 · Step 2）**：开启 `mybatis.mapper-locations=classpath:mapper/*.xml`，新建 `PageResult<T>` 与 `TicketMapper.xml`，为 `GET /api/v1/tickets` 实现 `status`/`keyword`/`page`/`size` 动态筛选与分页，随后补齐 `/api/v1/devices` 与 `ticket` 高频联合索引 `EXPLAIN` 验证。
+**下一项亲手任务（第 14 周 · Step 4）**：给 `DatabaseTicketController` 瘦身（引入自定义 `LoginUser` 去掉 Controller 越层查 `UserMapper`、`@Valid` 参数校验与统一返回体 `Result<T>`），随后补齐 `ticket` 高频联合索引 `EXPLAIN` 验证。

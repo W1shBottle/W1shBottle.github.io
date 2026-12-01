@@ -5,7 +5,7 @@
   "weight": 90,
   "group": "tools",
   "draft": false,
-  "lastmod": "2026-11-28T00:00:00+08:00"
+  "lastmod": "2026-12-01T00:00:00+08:00"
 }
 
 更新：2026-11-28（方案与周号统一：全站统一使用第 1–17 周编号，将 **Redis（R01–R04）** 与 **RabbitMQ（M01–M04）** 纳入第 15–16 周主线，放弃 Spring AI，不再在 Java 侧编写大模型调用与离线评测；AI / Agent 方向留待二期以独立 Python 服务对接本项目，与微服务拆分概念一并列为后置扩展 `O01–O04`）。此前 11-25 草案中的 Java 侧 AI 条目（`B01–B09`、`C01–C04`、`D01–D02`）已移入历史归档，不再计入当前活跃看板分母。主线必修由 51 项调整为 **46 项**（另设 5 项按需/后置），原有 **6 项已验收（`J01–J06`）** 与 **22 项跟练中** 均保持不变，待学 18 项。
@@ -70,7 +70,7 @@ J07—J10作为沿途巩固项，不要求全部重新验收后才继续当前We
 - [ ] **W02【已跟练，继续验收】数据库生成 ID 与映射**：学习者跟写数据库 POST 并取得自增 id=9；独立解释主键回填和 add/create 差别，再逐步补映射字段。
 - [ ] **W03【已跟练，继续验收】HTTP 和 JSON**：文件版GET/POST已有200/201/400/404证据；用断点观察setter/getter、缺字段与错误JSON。学习者反馈重启恢复及统一错误响应通过；数据库版四态接口均已通过 Apifox 实测，独立解释继续验收。
 - [ ] **W04【已跟练，继续验收】Spring Boot/MVC 与依赖注入**：已有Bean与构造器注入、请求DTO和RestControllerAdvice；文件版及数据库查询/创建/流转 HTTP 已接通；独立解释对象/调用链、权限与分层边界继续验收。
-- [ ] **W05【已跟练，继续验收】MyBatis**：`TicketMapper`、`UserMapper`、`TicketActionLogMapper` 已落地参数绑定、下划线转驼峰映射、创建主键回填、带 `expectedVersion` 条件更新的 `assign`/`resolve`/`close` 及审计日志插入，并在真实 MySQL 跑通全链路；补充动态条件分页 SQL 与真实 MySQL 隔离集成测试继续验收。
+- [ ] **W05【已跟练，继续验收】MyBatis**：`TicketMapper`、`UserMapper`、`TicketActionLogMapper`、`DeviceMapper` 已落地参数绑定、下划线转驼峰映射、创建主键回填、带 `expectedVersion` 条件更新的 `assign`/`resolve`/`close`、审计日志插入及 `TicketMapper.xml` 动态条件分页 SQL（`<sql>`/`<where>`/`<if>`/`<include>`），并在真实 MySQL 跑通全链路；补充真实 MySQL 隔离集成测试继续验收。
 - [ ] **W06【已跟练，继续验收】分层与核心状态流**：已在真实 MySQL 跑通创建、派单（`assign`）、指定工程师解决（`resolve`）、原报障人验收关闭（`close`）四态闭环与 `ticket_action_log` 操作审计，并按 `controller/service/repository/mapper/domain/dto/config/exception` 规范分包（清理与分包由助手协助）；列表权限收尾、Controller 瘦身与独立变体继续验收。
 
 ## E：能运行、能交付的工程能力（A2）
@@ -79,7 +79,7 @@ J07—J10作为沿途巩固项，不要求全部重新验收后才继续当前We
 
 - [ ] **E01【已跟练，继续验收】参数校验与统一响应**：已有 `ErrorResponse` 与 `GlobalExceptionHandler`；待接入 `spring-boot-starter-validation`（`@Valid`）、统一包装响应体 `Result<T>(code, message, data, requestId)`，并将 404/403/409 语义异常分类下沉到 Service 层。
 - [ ] **E02【已跟练，继续验收】认证与登录态**：已完成 Spring Security 引入、`BCryptPasswordEncoder`、`DatabaseUserDetailsService`（MySQL `app_user` 表）、Basic Auth 实测（`200/403/401`）与 `POST` 的 CSRF 排错；下一步引入自定义 `LoginUser`（去掉 Controller 越层查 `UserMapper`）并升级为 JWT + Redis 登录态管理。
-- [ ] **E03【已跟练，继续验收】角色与资源归属授权**：已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条工单详情、列表查询（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、管理员派单、指定工程师解决与原报障人验收关闭实测；下一步补齐动态条件分页与 `/api/v1/devices`。
+- [ ] **E03【已跟练，继续验收】角色与资源归属授权**：已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条详情、动态分页列表（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、三态流转权限实测，并零模板独立交付启用设备接口 `GET /api/v1/devices`（`200/401`）；下一步推进 Controller 瘦身与 `LoginUser`。
 - [ ] **E04【已跟练，继续验收】业务事务与审计日志**：已亲手建出 `ticket_action_log` 表，在 `assign`/`resolve`/`close` 上用 `@Transactional` 绑定状态更新与写日志（实测 5 号工单 3 条流水提交），并亲手在隔离 H2 写出外键失败回滚测试（4 项全绿）；下一步补 `note` 处理说明列与真实 MySQL 隔离测试库回滚验证。
 - [ ] **E05【已跟练，继续验收】乐观锁、防重幂等与并发冲突**：已在 `assign`/`resolve`/`close` 三条状态操作上亲手接入并实测 `expectedVersion` 乐观锁（旧版本返回 `409`、成功递增版本）；下一步结合 `X-Request-Id` 与数据库唯一约束/Redis 实现创建幂等防重，并补真实多线程并发竞争测试。
 - [ ] **E06【待学】集成测试与并发测试**：保留现有 JUnit；基于真实 MySQL 隔离测试库补齐权限、事务回滚与多线程并发派单测试（验证并发竞争仅 1 次成功其余 409），区分单元/集成测试与 Mock/真实依赖。

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-28",
+  "updated": "2026-12-01",
   "stage": "统一第 1–17 周纯 Java 后端路线：当前第 14 周 A2 工程收口，第 15–17 周推进 Redis、RabbitMQ 与并发部署",
   "projects": {
     "ops-ticket": "设备运维工单"
@@ -225,6 +225,16 @@
       "verification": "本人修正 close 路径漏改、4 层返回类型 List<TicketSummary>、Service 方法重名及判空防空指针问题后，在 Apifox 实测通过：GET /api/v1/tickets 三角色按归属隔离返回、GET /api/v1/tickets/{id} 工程师看自己 200 / 看他人 403、旧路径 GET /api/db/tickets 返回 404。动态分页 XML 代码尚未编写；既有 6 项已验收（J01–J06）与 22 项跟练中保持不变。",
       "next": "开启 mybatis.mapper-locations=classpath:mapper/*.xml，新建 PageResult<T> 与 TicketMapper.xml，实现 GET /api/v1/tickets 的 status、keyword、page、size 动态筛选与分页并完成 Apifox 实测。",
       "note": "/posts/ops-ticket-20261128/"
+    },
+    {
+      "date": "2026-12-01",
+      "project": "ops-ticket",
+      "status": "reviewed",
+      "title": "MyBatis 动态分页、设备接口与四层职责复盘",
+      "summary": "新建通用泛型分页模型 PageResult<T>，开启 mybatis.mapper-locations 并编写 TicketMapper.xml 动态 SQL（<sql>/<where>/<if>/<include> + CONCAT 模糊查询），在 Service 实现 total==0 短路优化并将 GET /api/v1/tickets 升级为组合筛选分页接口；零模板独立交付启用设备接口 GET /api/v1/devices（DTO/Mapper/Service/Controller 四层），并系统复盘四层职责与面向接口设计。",
+      "verification": "经代码复核修正 TicketMapper.xml 中 countSummaries 重名与多余 ORDER BY/LIMIT 以及 Controller 中 keyword 误用枚举校验、作用域与旧返回方法后，本人用 Apifox 实测全部通过：GET /api/v1/tickets?page=1&size=2 返回最新 2 条（id 6/5）、total=5、totalPages=3，组合筛选与角色隔离正常，page=0/size=101/status=INVALID 均返回 400；独立交付的 GET /api/v1/devices 实测 reporter_a 返回 200（仅 2 号空调/3 号打印机，排除停用 1 号投影仪）、未登录返回 401。既有 6 项已验收（J01–J06）与 22 项跟练中保持不变。",
+      "next": "给 DatabaseTicketController 瘦身（自定义 LoginUser 去掉 Controller 越层查 UserMapper + @Valid 参数校验 + 统一响应体 Result<T>），随后补 ticket 高频联合索引并用 EXPLAIN 实测。",
+      "note": "/posts/ops-ticket-20261201/"
     }
   ],
   "current_project": "ops-ticket"

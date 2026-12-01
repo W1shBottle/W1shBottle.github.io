@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source_sha256": "20572acf14ef8861bc0c40157dfd5eb8ade9973f8d96a382854e4991685ee0d7",
-  "updated": "2026-11-28",
+  "source_sha256": "47436461433b008b9726488b6c342a3171298355ce88459682f687402590e039",
+  "updated": "2026-12-01",
   "project": "设备运维工单",
   "stage": "统一第 1–17 周纯 Java 后端路线：当前第 14 周 A2 工程收口，第 15–17 周推进 Redis、RabbitMQ 与并发部署",
   "current_group": "engineering",
@@ -11,7 +11,7 @@
       "title": "角色与资源归属授权",
       "status": "practicing",
       "optional": false,
-      "description": "已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条工单详情、列表查询（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、管理员派单、指定工程师解决与原报障人验收关闭实测；下一步补齐动态条件分页与 `/api/v1/devices`。"
+      "description": "已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条详情、动态分页列表（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、三态流转权限实测，并零模板独立交付启用设备接口 `GET /api/v1/devices`（`200/401`）；下一步推进 Controller 瘦身与 `LoginUser`。"
     },
     {
       "id": "E07",
@@ -28,8 +28,8 @@
       "description": "接入 SpringDoc OpenAPI 3 / Knife4j 自动生成在线接口文档，编写《系统架构与接口设计文档》（含 ER 图、四态图、错误码与微服务演进设计），规范 SQL 与 README。"
     }
   ],
-  "next": "开启 mybatis.mapper-locations=classpath:mapper/*.xml，新建 PageResult<T> 与 TicketMapper.xml，实现 GET /api/v1/tickets 的 status、keyword、page、size 动态筛选与分页并完成 Apifox 实测。",
-  "note": "/posts/ops-ticket-20261128/",
+  "next": "给 DatabaseTicketController 瘦身（自定义 LoginUser 去掉 Controller 越层查 UserMapper + @Valid 参数校验 + 统一响应体 Result<T>），随后补 ticket 高频联合索引并用 EXPLAIN 实测。",
+  "note": "/posts/ops-ticket-20261201/",
   "stats": {
     "accepted": 6,
     "practicing": 22,
@@ -215,7 +215,7 @@
           "title": "MyBatis",
           "status": "practicing",
           "optional": false,
-          "description": "`TicketMapper`、`UserMapper`、`TicketActionLogMapper` 已落地参数绑定、下划线转驼峰映射、创建主键回填、带 `expectedVersion` 条件更新的 `assign`/`resolve`/`close` 及审计日志插入，并在真实 MySQL 跑通全链路；补充动态条件分页 SQL 与真实 MySQL 隔离集成测试继续验收。"
+          "description": "`TicketMapper`、`UserMapper`、`TicketActionLogMapper`、`DeviceMapper` 已落地参数绑定、下划线转驼峰映射、创建主键回填、带 `expectedVersion` 条件更新的 `assign`/`resolve`/`close`、审计日志插入及 `TicketMapper.xml` 动态条件分页 SQL（`<sql>`/`<where>`/`<if>`/`<include>`），并在真实 MySQL 跑通全链路；补充真实 MySQL 隔离集成测试继续验收。"
         },
         {
           "id": "W06",
@@ -263,7 +263,7 @@
           "title": "角色与资源归属授权",
           "status": "practicing",
           "optional": false,
-          "description": "已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条工单详情、列表查询（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、管理员派单、指定工程师解决与原报障人验收关闭实测；下一步补齐动态条件分页与 `/api/v1/devices`。"
+          "description": "已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条详情、动态分页列表（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、三态流转权限实测，并零模板独立交付启用设备接口 `GET /api/v1/devices`（`200/401`）；下一步推进 Controller 瘦身与 `LoginUser`。"
         },
         {
           "id": "E04",

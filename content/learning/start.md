@@ -5,7 +5,7 @@
   "weight": 10,
   "group": "start",
   "draft": false,
-  "lastmod": "2026-11-28T00:00:00+08:00"
+  "lastmod": "2026-12-01T00:00:00+08:00"
 }
 
 更新于 2026-11-28（纯 Java 后端统一周号定稿：第 1–17 周）。围绕同一个**设备运维工单平台**，基于 **Java 21 / Spring Boot / MyBatis / MySQL / Redis / RabbitMQ** 推进 **A1 → A2 → M1 Redis（R01–R04）→ M2 RabbitMQ（M01–M04）**，不采用 Spring AI；AI / Agent 能力留待二期直接以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。完整周次与阶段任务见[阶段日程](/learning/schedule/)与[技能清单](/learning/checklists/)。
@@ -33,11 +33,11 @@
 
 项目目录：`JavaProject`，包名 `cn.wishbottle.opsticket`，已清理早期控制台/文件演示代码并按标准 8 子包（`config`/`controller`/`domain`/`dto`/`exception`/`mapper`/`repository`/`service`）组织。
 
-## 当前接续点（2026-11-28）
+## 当前接续点（2026-12-01）
 
-- **已完成跟练与实测**：真实 MySQL 跑通创建、派单（`assign`）、指定工程师解决（`resolve`）、原报障人验收关闭（`close`）四态闭环；落地 Spring Security + MySQL `app_user` 登录、`@PreAuthorize` 角色授权，完成 `/api/v1/tickets` 路径收口、下线 3 个无权限调试读接口，以及列表/单条详情/日志三角色归属隔离与 `POST` 创建自动取登录人实测；在三条状态操作上实测 `expectedVersion` 乐观锁（`409`）；新建 `ticket_action_log` 表并用 `@Transactional` 绑定状态变更与审计日志，在隔离 H2 中编写外键失败回滚测试（4 项全绿）。
+- **已完成跟练与实测**：真实 MySQL 跑通创建、派单（`assign`）、指定工程师解决（`resolve`）、原报障人验收关闭（`close`）四态闭环；落地 Spring Security + MySQL `app_user` 登录、`@PreAuthorize` 角色授权，完成 `/api/v1/tickets` 路径收口、下线 3 个无权限调试读接口、`TicketMapper.xml` 动态筛选与 `PageResult<T>` 分页实测，以及零模板独立交付 `GET /api/v1/devices`（`200/401`）；在三条状态操作上实测 `expectedVersion` 乐观锁（`409`）；新建 `ticket_action_log` 表并用 `@Transactional` 绑定状态变更与审计日志，在隔离 H2 中编写外键失败回滚测试（4 项全绿）。
 - **主线验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固保持 **22 项**，待学 **18 项**。
-- **下一步（第 14 周继续）**：用 MyBatis XML 实现 `GET /api/v1/tickets` 的 `status`/`keyword`/`page`/`size` 动态筛选与 `PageResult<T>` 分页，随后补 `/api/v1/devices` 与联合索引 `EXPLAIN`；引入 `@Valid`、自定义 `LoginUser`、统一返回体 `Result<T>`、OpenAPI 接口文档、SLF4J + MDC 日志及可执行 Fat JAR / Tomcat 参数配置，随后按第 15–17 周依次完成 Redis、RabbitMQ 与并发部署交付。
+- **下一步（第 14 周继续）**：引入自定义 `LoginUser`、`@Valid` 与统一返回体 `Result<T>` 瘦身 Controller，随后补 `ticket` 联合索引 `EXPLAIN`、OpenAPI 接口文档、SLF4J + MDC 日志及可执行 Fat JAR / Tomcat 参数配置，再按第 15–17 周依次完成 Redis、RabbitMQ 与并发部署交付。
 
 ## 纯 Java 后端核心交付边界
 

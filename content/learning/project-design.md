@@ -2,7 +2,7 @@
   "title": "工单项目设计与数据约定",
   "description": "标准 8 子包架构、四表结构、权限与乐观锁契约，以及 Redis/RabbitMQ 与二期对接边界。",
   "date": "2026-10-21T00:00:00+08:00",
-  "lastmod": "2026-11-28T00:00:00+08:00",
+  "lastmod": "2026-12-01T00:00:00+08:00",
   "weight": 180,
   "group": "project-docs",
   "draft": false
@@ -12,7 +12,7 @@
 
 [返回项目首页](/learning/project-docs/) · [需求](/learning/project-requirements/) · [运行与验收](/learning/project-verification/)
 
-核对日期：2026-11-28。第 1—9 节保留早期控制台与文件仓库学习快照（对应旧代码已于 2026-11-26 先 Git 存档后清理，项目已切换为标准 Spring Boot 8 子包数据库架构）；第 10—20 节保留阶段演进快照；**当前真实结构、认证授权、乐观锁、审计日志事务及 2026-11-28 纯 Java（Redis + RabbitMQ）演进设计请以文末第 21 节为准**。
+核对日期：2026-12-01。第 1—9 节保留早期控制台与文件仓库学习快照（对应旧代码已于 2026-11-26 先 Git 存档后清理，项目已切换为标准 Spring Boot 8 子包数据库架构）；第 10—20 节保留阶段演进快照；**当前真实结构、认证授权、动态分页、设备查询、乐观锁、审计日志事务及纯 Java（Redis + RabbitMQ）演进设计请以文末第 21 节为准**。
 
 2026-10-28 环境补充：本机数据库为 MySQL 8.4.13，驱动为 Connector/J 26.10.0。独立 JdbcTicketQueryDemo 已完成参数化状态查询、SQL NULL读取和方法提取；它直接查询练习库，没有接入下图的正式Service/Repository。正式业务仍使用内存/文件仓库；10月29日更新事务跟练见第13节。环境维护与验收见[运行与验收第 10 节](/learning/project-verification/#10-2026-10-28-mysql-升级验收)。
 
@@ -414,7 +414,7 @@ HTTP Client → Spring Security (DatabaseUserDetailsService + BCrypt + @PreAutho
   → MySQL (device / app_user / ticket / ticket_action_log)
 ```
 
-- **认证与三角色归属隔离**：登录走 `app_user` 表 BCrypt 校验；操作人一律由服务端 `Authentication` 确定；路径已统一收口至 `/api/v1/tickets` 并下线 3 个无权限调试读接口；`findAllSummaries`（SQL `WHERE` 过滤 + `ORDER BY id DESC`）、`findSummary`、`findLogs`、`resolve`、`close` 均已落实按 `reporterId`/`assigneeId` 的归属拦截，`create` 自动绑定登录人为 `reporterId`。
+- **认证与三角色归属隔离**：登录走 `app_user` 表 BCrypt 校验；操作人一律由服务端 `Authentication` 确定；路径已统一收口至 `/api/v1/tickets` 并下线 3 个无权限调试读接口；`GET /api/v1/tickets` 已通过 `TicketMapper.xml`（`<sql>`/`<where>`/`<if>`/`<include>` + `CONCAT`）实现三角色隔离下的 `status`/`keyword`/`page`/`size` 动态筛选与 `PageResult<T>` 通用分页（`Service` 先查 `count`，`total == 0` 直接短路返回空页）；另新增 `DeviceController → DeviceQueryService → DeviceMapper` 提供 `GET /api/v1/devices` 启用设备查询；`findSummary`、`findLogs`、`resolve`、`close` 均已落实按 `reporterId`/`assigneeId` 的归属拦截，`create` 自动绑定登录人为 `reporterId`。
 - **乐观锁与审计日志事务**：`assign`/`resolve`/`close` 在 SQL `WHERE` 中同时校验 `id`、前置状态、归属/工程师资格与 `version = #{expectedVersion}`，并在 `Service` 层通过 `@Transactional` 与 `TicketActionLogMapper.insertLog` 同事务执行（H2 外键失败回滚单测已验证自动回滚）。
 
 ### 2026-11-28 演进设计（第 14–17 周纯 Java 后端 + 二期 Python Agent 预留）

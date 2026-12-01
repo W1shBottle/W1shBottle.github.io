@@ -5,7 +5,7 @@
   "weight": 20,
   "group": "start",
   "draft": false,
-  "lastmod": "2026-11-28T00:00:00+08:00"
+  "lastmod": "2026-12-01T00:00:00+08:00"
 }
 
 更新于 2026-11-28。全站统一采用 **第 1–17 周** 单一周号体系（不再区分新旧周号），每天约 3 小时，按可验收的最小任务推进。
@@ -18,9 +18,9 @@
 - **不采用 Spring AI，二期独立 Python Agent**：不在 Java 侧编写大模型调用与离线评测；未来拓展 Agent 应用方向时直接以市场主流的 **Python（FastAPI + LangGraph）** 另起独立服务（`O02–O04`），复用本项目的 OpenAPI 接口、JWT 权限边界、乐观锁、Redis 与 RabbitMQ，两边解耦零返工。
 - **不盲目硬拆微服务**：当前阶段保持高内聚单体工程，在架构文档中完整梳理设备域/工单域/通知域/AI 域的微服务拆分演进设计（`O01`），理解 Nacos、Gateway、OpenFeign 与最终一致性。完整验收口径见[技能 To-do List 与验收记录](/learning/checklists/)。
 
-## 当前进度与实测证据（2026-11-28）
+## 当前进度与实测证据（2026-12-01）
 
-- **第 1–13 周已完成主体，第 14 周已启动**：真实 MySQL 已跑通创建（自动绑定登录人）、派单（`assign`）、指定工程师解决（`resolve`）、原报障人验收关闭（`close`）四态闭环；已清理早期文件/控制台旧代码并统一为标准 Spring Boot 8 子包分层；已实测 Spring Security + MySQL `app_user` 登录、`@PreAuthorize` 角色授权、`expectedVersion` 乐观锁（`409`）以及 `ticket_action_log` 审计表 + `@Transactional` 与 H2 外键失败回滚测试（4 项全绿）。11 月 28 日已完成 `/api/v1/tickets` 路径收口、下线 3 个无权限调试读接口、补齐单条详情 `ENGINEER` 权限及列表 SQL `WHERE` 三角色隔离实测。
+- **第 1–13 周已完成主体，第 14 周推进中**：真实 MySQL 已跑通创建（自动绑定登录人）、派单（`assign`）、指定工程师解决（`resolve`）、原报障人验收关闭（`close`）四态闭环；已清理早期文件/控制台旧代码并统一为标准 Spring Boot 8 子包分层；已实测 Spring Security + MySQL `app_user` 登录、`@PreAuthorize` 角色授权、`expectedVersion` 乐观锁（`409`）以及 `ticket_action_log` 审计表 + `@Transactional` 与 H2 外键失败回滚测试（4 项全绿）。11 月 28 日至 12 月 1 日已完成 `/api/v1/tickets` 路径收口、下线 3 个无权限调试读接口、单条详情 `ENGINEER` 权限、MyBatis XML 动态筛选分页（`PageResult<T>`）及零模板独立交付启用设备接口 `GET /api/v1/devices` 实测。
 - **验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固保持 **22 项**，待学 **18 项**（另设 5 项按需/后置不计入分母）。本次纯方案与周号统一不新增任何验收勾选。
 
 ## 统一周次总览（第 1–17 周）
