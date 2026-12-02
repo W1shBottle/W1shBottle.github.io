@@ -69,11 +69,11 @@ code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;background:#e
 </tbody>
 </table></div>
 <p>项目目录：<code>JavaProject</code>，包名 <code>cn.wishbottle.opsticket</code>，已清理早期控制台/文件演示代码并按标准 8 子包（<code>config</code>/<code>controller</code>/<code>domain</code>/<code>dto</code>/<code>exception</code>/<code>mapper</code>/<code>repository</code>/<code>service</code>）组织。</p>
-<h2 id="chapter-start-当前接续点2026-12-01">当前接续点（2026-12-01）</h2>
+<h2 id="chapter-start-当前接续点2026-12-02">当前接续点（2026-12-02）</h2>
 <ul>
-<li><strong>已完成跟练与实测</strong>：真实 MySQL 跑通创建、派单（<code>assign</code>）、指定工程师解决（<code>resolve</code>）、原报障人验收关闭（<code>close</code>）四态闭环；落地 Spring Security + MySQL <code>app_user</code> 登录、<code>@PreAuthorize</code> 角色授权，完成 <code>/api/v1/tickets</code> 路径收口、下线 3 个无权限调试读接口、<code>TicketMapper.xml</code> 动态筛选与 <code>PageResult&lt;T&gt;</code> 分页实测，以及零模板独立交付 <code>GET /api/v1/devices</code>（<code>200/401</code>）；在三条状态操作上实测 <code>expectedVersion</code> 乐观锁（<code>409</code>）；新建 <code>ticket_action_log</code> 表并用 <code>@Transactional</code> 绑定状态变更与审计日志，在隔离 H2 中编写外键失败回滚测试（4 项全绿）。</li>
-<li><strong>主线验收口径</strong>：主线 46 项中已正式验收保持 <strong>6 项（<code>J01–J06</code>）</strong>，跟练待巩固保持 <strong>22 项</strong>，待学 <strong>18 项</strong>。</li>
-<li><strong>下一步（第 14 周继续）</strong>：引入自定义 <code>LoginUser</code>、<code>@Valid</code> 与统一返回体 <code>Result&lt;T&gt;</code> 瘦身 Controller，随后补 <code>ticket</code> 联合索引 <code>EXPLAIN</code>、OpenAPI 接口文档、SLF4J + MDC 日志及可执行 Fat JAR / Tomcat 参数配置，再按第 15–17 周依次完成 Redis、RabbitMQ 与并发部署交付。</li>
+<li><strong>里程碑 1（A2 工程规范收口）已全线通关</strong>：真实 MySQL 跑通创建、派单（<code>assign</code>）、指定工程师解决（<code>resolve</code>）、原报障人验收关闭（<code>close</code>）四态闭环；落地 Spring Security + MySQL <code>app_user</code> 登录、<code>LoginUser</code> + <code>@AuthenticationPrincipal</code> 去掉 Controller 越层查库、<code>@Valid</code> 参数校验、全站统一返回体 <code>Result&lt;T&gt;</code>、<code>RequestIdFilter</code> + SLF4J MDC <code>requestId</code> 链路追踪、SpringDoc OpenAPI 3 在线文档（8 接口 OAS 3.1）、<code>spring-boot-maven-plugin</code> 35.42MB 可执行 Fat JAR 与内嵌 Tomcat 参数；完成 <code>/api/v1/tickets</code> XML 动态筛选分页、零模板独立交付 <code>GET /api/v1/devices</code>、2 万行隔离表联合索引 <code>EXPLAIN</code> 实测（并为 <code>ticket</code> 表正式建立 3 条联合索引）、<code>expectedVersion</code> 乐观锁与 H2 外键失败回滚测试（4 项全绿）。</li>
+<li><strong>主线验收口径</strong>：主线 46 项中已正式验收保持 <strong>6 项（<code>J01–J06</code>）</strong>，跟练待巩固增至 <strong>26 项</strong>（新增 <code>S06</code>/<code>E07</code>/<code>E08</code>/<code>E09</code>），待学 <strong>14 项</strong>。</li>
+<li><strong>下一步（正式开启里程碑 2：M1 Redis 缓存与幂等）</strong>：Docker 启动本机 Redis，接入 <code>spring-boot-starter-data-redis</code>，依次落地 JWT + Redis 登录态与登出黑名单、设备/工单 Cache-Aside 缓存（防穿透/雪崩/删缓存）及 <code>X-Request-Id</code> 防重幂等，随后推进 M2 RabbitMQ 与并发部署交付。</li>
 </ul>
 <h2 id="chapter-start-纯-java-后端核心交付边界">纯 Java 后端核心交付边界</h2>
 <p>报修人选择启用设备并填写报修 → 管理员派给启用工程师 → 该工程师提交处理说明 → 原报修人验收关闭；各角色按归属查看工单与操作流水，管理员看全部。在此之上补齐三大生产级能力：</p>
@@ -94,11 +94,11 @@ code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;background:#e
 <p>本页说明项目整体路线；具体代码现状与验收记录请配合<a href="https://wishbottle.cn/learning/project-docs/" rel="noopener noreferrer">项目文档</a>和<a href="https://wishbottle.cn/learning/#progress" rel="noopener noreferrer">学习时间线</a>阅读。计划中的能力不代表已经实现或掌握。</p>
 </blockquote>
 <p>更新于 2026-11-28。项目统一采用 <strong>Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4 / Redis / RabbitMQ</strong>，专注打造贴近设备/工业软件与互联网后台真实场景的纯 Java 后端系统；不采用 Spring AI，AI / Agent 能力留待二期以独立 <strong>Python（FastAPI + LangGraph）</strong> 服务对接本项目。</p>
-<h2 id="chapter-project-当前实测进展2026-12-01">当前实测进展（2026-12-01）</h2>
+<h2 id="chapter-project-当前实测进展2026-12-02">当前实测进展（2026-12-02）</h2>
 <ul>
-<li><strong>A1 核心业务</strong>：已在真实 MySQL 跑通创建、派单（<code>assign</code>）、解决（<code>resolve</code>）、验收关闭（<code>close</code>）四态闭环，完成早期控制台/文件版旧代码清理并整理为标准 Spring Boot 8 子包分层。</li>
-<li><strong>A2 工程化（当前阶段）</strong>：已实测 Spring Security + MySQL <code>app_user</code> 登录、<code>@PreAuthorize</code> 角色授权，完成 <code>/api/v1/tickets</code> 路径收口、下线 3 个无权限调试读接口、<code>TicketMapper.xml</code> 动态筛选与 <code>PageResult&lt;T&gt;</code> 分页实测，以及零模板独立交付启用设备接口 <code>GET /api/v1/devices</code>（<code>200/401</code>）；已实测 <code>expectedVersion</code> 乐观锁（<code>409</code>）、<code>ticket_action_log</code> 审计表 + <code>@Transactional</code> 事务绑定与 H2 外键失败回滚测试（4 项全绿）。下一步推进 Controller 瘦身（<code>LoginUser</code>/<code>@Valid</code>/<code>Result&lt;T&gt;</code>）、联合索引 <code>EXPLAIN</code>、OpenAPI 文档、SLF4J 日志与 Fat JAR 后进入 M1/M2。</li>
-<li><strong>M1 Redis / M2 RabbitMQ / 二期 Python Agent</strong>：尚未开始编码，按第 14–17 周统一计划逐步推进。</li>
+<li><strong>A1 核心业务</strong>：已在真实 MySQL 跑通创建、派单（<code>assign</code>）、解决（<code>resolve</code>）、验收关闭（<code>close</code>）四态闭环，完成早期控制台/文件版旧代码清理并整理为标准 Spring Boot 8 子包分层；已完成 2 万行隔离表联合索引 <code>EXPLAIN</code> 实测并为真实 <code>ticket</code> 表正式建立 3 条联合索引。</li>
+<li><strong>A2 工程化（里程碑 1 已全线通关）</strong>：已实测 Spring Security + MySQL <code>app_user</code> 登录、<code>LoginUser</code> + <code>@AuthenticationPrincipal</code>、<code>@Valid</code> 参数校验、全站统一返回体 <code>Result&lt;T&gt;</code>、<code>RequestIdFilter</code> + SLF4J MDC <code>requestId</code> 链路追踪、SpringDoc OpenAPI 3 在线文档（8 接口 OAS 3.1）、<code>spring-boot-maven-plugin</code> 35.42MB Fat JAR 与内嵌 Tomcat 参数、<code>TicketMapper.xml</code> 动态分页、<code>GET /api/v1/devices</code>、<code>expectedVersion</code> 乐观锁（<code>409</code>）及 H2 外键失败回滚测试（4 项全绿）。</li>
+<li><strong>M1 Redis（当前开启）/ M2 RabbitMQ / 二期 Python Agent</strong>：正式进入里程碑 2（M1 Redis 缓存与幂等），随后全速推进 M2 RabbitMQ 与并发部署交付。</li>
 </ul>
 <h2 id="chapter-project-目标与阶段">目标与阶段</h2>
 <p><strong>A1（数据库与 HTTP 闭环）→ A2（工程规范与交付）→ M1（Redis 缓存与幂等 R01–R04）→ M2（RabbitMQ 异步解耦与死信 M01–M04）→ 二期后置（微服务拆分设计 O01 / 独立 Python Agent O02–O04）。</strong></p>
@@ -183,10 +183,10 @@ code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;background:#e
 <li><strong>不采用 Spring AI，二期独立 Python Agent</strong>：不在 Java 侧编写大模型调用与离线评测；未来拓展 Agent 应用方向时直接以市场主流的 <strong>Python（FastAPI + LangGraph）</strong> 另起独立服务（<code>O02–O04</code>），复用本项目的 OpenAPI 接口、JWT 权限边界、乐观锁、Redis 与 RabbitMQ，两边解耦零返工。</li>
 <li><strong>不盲目硬拆微服务</strong>：当前阶段保持高内聚单体工程，在架构文档中完整梳理设备域/工单域/通知域/AI 域的微服务拆分演进设计（<code>O01</code>），理解 Nacos、Gateway、OpenFeign 与最终一致性。完整验收口径见<a href="#chapter-checklists">技能 To-do List 与验收记录</a>。</li>
 </ul>
-<h2 id="chapter-schedule-当前进度与实测证据2026-12-01">当前进度与实测证据（2026-12-01）</h2>
+<h2 id="chapter-schedule-当前进度与实测证据2026-12-02-里程碑全速冲刺">当前进度与实测证据（2026-12-02 · 里程碑全速冲刺）</h2>
 <ul>
-<li><strong>第 1–13 周已完成主体，第 14 周推进中</strong>：真实 MySQL 已跑通创建（自动绑定登录人）、派单（<code>assign</code>）、指定工程师解决（<code>resolve</code>）、原报障人验收关闭（<code>close</code>）四态闭环；已清理早期文件/控制台旧代码并统一为标准 Spring Boot 8 子包分层；已实测 Spring Security + MySQL <code>app_user</code> 登录、<code>@PreAuthorize</code> 角色授权、<code>expectedVersion</code> 乐观锁（<code>409</code>）以及 <code>ticket_action_log</code> 审计表 + <code>@Transactional</code> 与 H2 外键失败回滚测试（4 项全绿）。11 月 28 日至 12 月 1 日已完成 <code>/api/v1/tickets</code> 路径收口、下线 3 个无权限调试读接口、单条详情 <code>ENGINEER</code> 权限、MyBatis XML 动态筛选分页（<code>PageResult&lt;T&gt;</code>）及零模板独立交付启用设备接口 <code>GET /api/v1/devices</code> 实测。</li>
-<li><strong>验收口径</strong>：主线 46 项中已正式验收保持 <strong>6 项（<code>J01–J06</code>）</strong>，跟练待巩固保持 <strong>22 项</strong>，待学 <strong>18 项</strong>（另设 5 项按需/后置不计入分母）。本次纯方案与周号统一不新增任何验收勾选。</li>
+<li><strong>里程碑 1（A2 工程规范收口）已全线通关</strong>：已取消固定每日时长限制，改为纯里程碑步骤驱动。截至 2026-12-02，真实 MySQL 四态闭环、标准 8 子包分层、MySQL <code>app_user</code> 登录与自定义 <code>LoginUser</code>、<code>@Valid</code> 参数校验、全站统一 <code>Result&lt;T&gt;</code>、SLF4J + MDC <code>requestId</code> 链路追踪、SpringDoc OpenAPI 3 在线文档（8 接口）、35.42MB 可执行 Fat JAR 与 Tomcat 参数、<code>TicketMapper.xml</code> 动态分页、<code>GET /api/v1/devices</code>、2 万行隔离表联合索引 <code>EXPLAIN</code> 实测（正式建 3 条联合索引）及 H2 外键失败回滚测试（4 项全绿）均已实测通过；<strong>正式进入里程碑 2（M1 Redis 缓存与幂等）</strong>。</li>
+<li><strong>验收口径</strong>：主线 46 项中已正式验收保持 <strong>6 项（<code>J01–J06</code>）</strong>，跟练待巩固增至 <strong>26 项</strong>（新增 <code>S06</code>/<code>E07</code>/<code>E08</code>/<code>E09</code>），待学 <strong>14 项</strong>（另设 5 项按需/后置不计入分母）。</li>
 </ul>
 <h2 id="chapter-schedule-统一周次总览第-117-周">统一周次总览（第 1–17 周）</h2>
 <div class="table-scroll" tabindex="0"><table>
@@ -1772,7 +1772,7 @@ ON ticket (reporter_id, status, created_at DESC, id DESC);
 <li>□ <strong>S03【已练习，独立解释待巩固】多表查询</strong>：JOIN/LEFT/RIGHT和别名已讲解；OPEN筛选得到打印机且处理人NULL，用户已反馈通过。继续在后续功能解释每个ON及NULL保留，不重抄整套查询。</li>
 <li>□ <strong>S04【已练习】统计和分页</strong>：COUNT为2/1，LEFT JOIN用COUNT(t.id)统计工单，HAVING=0筛出无工单设备；稳定分页、同筛选总数及偏移后空页已有反馈。下一业务变体验证独立解释，暂不标成全部熟练。</li>
 <li>□ <strong>S05【已练习】事务与影响行数</strong>：已练COMMIT/ROLLBACK、CHECK失败不自动撤销前一语句、条件更新及双连接version竞争；反馈A=1/B=0。Java条件更新、提交与模拟故障回滚已跟练；数据库状态流已接入乐观锁与操作日志事务，独立复盘继续巩固。</li>
-<li>□ <strong>S06【待学】索引与 EXPLAIN 实测</strong>：为 <code>ticket</code> 和 <code>ticket_action_log</code> 设计高频查询联合索引（如 <code>(reporter_id, status, created_at)</code>、<code>(assignee_id, status, created_at)</code>），造 1—5 万条测试数据执行 <code>EXPLAIN</code>，对比优化前后 <code>type/key/rows</code> 并保留真实样本与记录。</li>
+<li>□ <strong>S06【已跟练，继续验收】索引与 EXPLAIN 实测</strong>：已建 2 万行隔离表 <code>ticket_bench</code> 对比加联合索引前后 <code>EXPLAIN</code>（<code>type=index/filtered=1</code> → <code>type=ref/ref=const,const/filtered=100</code>），理解最左前缀与写入维护代价；已清理实验表并为真实 <code>ticket</code> 表正式建立 3 条覆盖三角色高频查询的联合索引。</li>
 </ul>
 <h2 id="chapter-checklists-w把-sql-接成后端业务a1">W：把 SQL 接成后端业务（A1）</h2>
 <p>先一个请求，再逐步完成闭环；以下未来文件只在轮到任务时创建。</p>
@@ -1787,15 +1787,15 @@ ON ticket (reporter_id, status, created_at DESC, id DESC);
 <h2 id="chapter-checklists-e能运行能交付的工程能力a2">E：能运行、能交付的工程能力（A2）</h2>
 <p>收口纯 Java 后端的工程规范、接口文档、测试与部署能力，为接入 Redis / RabbitMQ 与可靠交付打牢基础。</p>
 <ul>
-<li>□ <strong>E01【已跟练，继续验收】参数校验与统一响应</strong>：已有 <code>ErrorResponse</code> 与 <code>GlobalExceptionHandler</code>；待接入 <code>spring-boot-starter-validation</code>（<code>@Valid</code>）、统一包装响应体 <code>Result&lt;T&gt;(code, message, data, requestId)</code>，并将 404/403/409 语义异常分类下沉到 Service 层。</li>
-<li>□ <strong>E02【已跟练，继续验收】认证与登录态</strong>：已完成 Spring Security 引入、<code>BCryptPasswordEncoder</code>、<code>DatabaseUserDetailsService</code>（MySQL <code>app_user</code> 表）、Basic Auth 实测（<code>200/403/401</code>）与 <code>POST</code> 的 CSRF 排错；下一步引入自定义 <code>LoginUser</code>（去掉 Controller 越层查 <code>UserMapper</code>）并升级为 JWT + Redis 登录态管理。</li>
+<li>□ <strong>E01【已跟练，继续验收】参数校验与统一响应</strong>：已引入 <code>spring-boot-starter-validation</code>（<code>@Valid</code> + 4 个请求 DTO 注解校验）、升级全站统一返回体 <code>Result&lt;T&gt;(code, message, data, requestId)</code> 并在 <code>GlobalExceptionHandler</code> 统一捕获 <code>MethodArgumentNotValidException</code>（Apifox 实测全部通过）；异常语义下沉 Service 按需收口。</li>
+<li>□ <strong>E02【已跟练，继续验收】认证与登录态</strong>：已完成 Spring Security + MySQL <code>app_user</code>（BCrypt）登录与自定义 <code>LoginUser</code> + <code>@AuthenticationPrincipal</code>（彻底移除 Controller 越层 <code>UserMapper</code> 与重复查库）；下一步在里程碑 2 升级为 JWT + Redis 登录态与登出黑名单。</li>
 <li>□ <strong>E03【已跟练，继续验收】角色与资源归属授权</strong>：已收口 <code>/api/v1/tickets</code> 并下线 3 个无权限 <code>/api/db</code> 调试读接口，完成单条详情、动态分页列表（SQL <code>WHERE</code>）与操作日志的三角色归属隔离、<code>POST</code> 创建自动取登录人、三态流转权限实测，并零模板独立交付启用设备接口 <code>GET /api/v1/devices</code>（<code>200/401</code>）；下一步推进 Controller 瘦身与 <code>LoginUser</code>。</li>
 <li>□ <strong>E04【已跟练，继续验收】业务事务与审计日志</strong>：已亲手建出 <code>ticket_action_log</code> 表，在 <code>assign</code>/<code>resolve</code>/<code>close</code> 上用 <code>@Transactional</code> 绑定状态更新与写日志（实测 5 号工单 3 条流水提交），并亲手在隔离 H2 写出外键失败回滚测试（4 项全绿）；下一步补 <code>note</code> 处理说明列与真实 MySQL 隔离测试库回滚验证。</li>
 <li>□ <strong>E05【已跟练，继续验收】乐观锁、防重幂等与并发冲突</strong>：已在 <code>assign</code>/<code>resolve</code>/<code>close</code> 三条状态操作上亲手接入并实测 <code>expectedVersion</code> 乐观锁（旧版本返回 <code>409</code>、成功递增版本）；下一步结合 <code>X-Request-Id</code> 与数据库唯一约束/Redis 实现创建幂等防重，并补真实多线程并发竞争测试。</li>
 <li>□ <strong>E06【待学】集成测试与并发测试</strong>：保留现有 JUnit；基于真实 MySQL 隔离测试库补齐权限、事务回滚与多线程并发派单测试（验证并发竞争仅 1 次成功其余 409），区分单元/集成测试与 Mock/真实依赖。</li>
-<li>□ <strong>E07【待学】SLF4J 规范日志与排错</strong>：接入 SLF4J + <code>OncePerRequestFilter</code> 注入 MDC <code>requestId</code>，记录关键业务结果与异常链，严禁输出密码、Token 与密钥；沉淀一次完整的复现→根因→修复→回归排错记录。</li>
-<li>□ <strong>E08【待学】Tomcat、Fat JAR 与 Docker/Linux 部署</strong>：在 <code>pom.xml</code> 补齐 <code>spring-boot-maven-plugin</code> 打可执行 Fat JAR，显式配置内嵌 Tomcat 线程与连接队列参数；编写 <code>docker-compose.yml</code> 一键拉起 MySQL/Redis/RabbitMQ/应用，并在 Linux 环境下完成启动与日志/端口排错。</li>
-<li>□ <strong>E09【待学】OpenAPI 接口文档与技术交付文档</strong>：接入 SpringDoc OpenAPI 3 / Knife4j 自动生成在线接口文档，编写《系统架构与接口设计文档》（含 ER 图、四态图、错误码与微服务演进设计），规范 SQL 与 README。</li>
+<li>□ <strong>E07【已跟练，继续验收】SLF4J 规范日志与排错</strong>：已编写 <code>RequestIdFilter</code>（<code>OncePerRequestFilter</code> + <code>MDC.put/remove</code> 防线程池串台）、配置控制台 <code>[req=%X{requestId:-none}]</code>、在 <code>Result&lt;T&gt;</code> 自动回填 <code>MDC.get("requestId")</code> 并在 Service/ExceptionHandler 落地 SLF4J 日志，实测响应 JSON/响应头/控制台三处 <code>requestId</code> 一致。</li>
+<li>□ <strong>E08【已跟练，继续验收】Tomcat、Fat JAR 与 Docker/Linux 部署</strong>：已在 <code>pom.xml</code> 切换 <code>spring-boot-maven-plugin</code> 打出 35.42 MB 可执行 Fat JAR，并显式配置内嵌 Tomcat 线程与连接队列参数；下一步在里程碑 4 补齐 <code>docker-compose.yml</code> 一键编排与 Linux 排错。</li>
+<li>□ <strong>E09【已跟练，继续验收】OpenAPI 接口文档与技术交付文档</strong>：已引入适配 Boot 4 的 <code>springdoc-openapi-starter-webmvc-ui 3.1.1</code> 并放行白名单，浏览器打开 Swagger UI 自动呈现全部 8 个在线接口（OAS 3.1）；《系统架构与接口设计文档》留待里程碑 4 完善。</li>
 <li>□ <strong>E10【待学】Git 协作基本流程</strong>：在练习分支完成一项修改，检查 diff，处理一次受控合并冲突；会区分工作区/暂存区/提交并保留有意义记录，不盲目回退未提交成果。</li>
 </ul>
 <p><strong>A阶段总验收：</strong> 标准 RESTful 工单闭环＋三角色权限/事务/乐观锁/索引验证＋OpenAPI 文档与可复现 Fat JAR 启动；本人能独立改一个完整小功能并解释设计。只完成勾选文档不能算验收。</p>
@@ -2027,7 +2027,7 @@ caseId、输入事实、预期范围、实际建议：
 </tr>
 </tbody>
 </table></div>
-<p>状态可用未投递、已投、笔试、面试、等待结果、录用、结束。每周选择一次统一更新，依据实际反馈改简历或补知识，不用每天反复刷新。</p></section><section id="chapter-contracts" class="chapter"><div class="chapter-meta"><span>11 / 14</span><a href="#top">回到目录</a></div><h1>设备工单的数据与接口约定</h1><p>2026-12-01 核对：项目已清理早期控制台与文件仓库演示代码并按标准 8 子包分层；已将工单接口收口为 <code>/api/v1/tickets</code> 并下线 3 个无权限调试读接口，在真实 MySQL 跑通 <code>POST /api/v1/tickets</code>（自动取登录人）、<code>assign</code>/<code>resolve</code>/<code>close</code> 四态闭环 + <code>expectedVersion</code> 乐观锁、<code>GET /api/v1/tickets</code> 动态筛选分页（<code>PageResult&lt;T&gt;</code> + <code>TicketMapper.xml</code>） / <code>GET /api/v1/tickets/{id}</code> / <code>GET /api/v1/tickets/{id}/logs</code> 三角色归属隔离、<code>GET /api/v1/devices</code> 启用设备查询，以及 <code>ticket_action_log</code> + <code>@Transactional</code> 事务与 H2 外键失败回滚测试。当前按统一第 14–17 周推进：<strong>第 14 周继续 Controller 瘦身、联合索引与 OpenAPI/SLF4J → 第 15 周 M1 Redis → 第 16 周 M2 RabbitMQ → 第 17 周并发测试与 Docker 部署</strong>，二期再以独立 Python 服务对接 Agent 能力。</p>
+<p>状态可用未投递、已投、笔试、面试、等待结果、录用、结束。每周选择一次统一更新，依据实际反馈改简历或补知识，不用每天反复刷新。</p></section><section id="chapter-contracts" class="chapter"><div class="chapter-meta"><span>11 / 14</span><a href="#top">回到目录</a></div><h1>设备工单的数据与接口约定</h1><p>2026-12-02 核对：项目已按标准 8 子包分层并<strong>全线通关里程碑 1（A2 工程规范收口）</strong>——所有接口统一收口至 <code>/api/v1/tickets</code> 与 <code>/api/v1/devices</code>，全站统一返回体 <code>Result&lt;T&gt;(code, message, data, requestId)</code> 配合 <code>RequestIdFilter</code> + SLF4J MDC 链路追踪、<code>LoginUser</code> + <code>@AuthenticationPrincipal</code>、<code>@Valid</code> 校验、SpringDoc OpenAPI 3 在线文档、35.42MB 可执行 Fat JAR 与 Tomcat 参数、<code>ticket</code> 表 3 条联合索引（2 万行 <code>EXPLAIN</code> 对比验证通过），以及四态闭环 + 乐观锁 + <code>@Transactional</code> 审计日志与 H2 外键回滚测试。下一步正式进入 <strong>里程碑 2（M1 Redis 缓存与幂等）</strong> → <strong>里程碑 3（M2 RabbitMQ）</strong> → <strong>里程碑 4（并发测试与 Docker 部署）</strong>。</p>
 <h2 id="chapter-contracts-当前样本和状态">当前样本和状态</h2>
 <p><code>ops_ticket_dev</code> 已有 <code>device</code>、<code>app_user</code>、<code>ticket</code>、<code>ticket_action_log</code> 四张表；建表依据项目 <code>sql/01_schema.sql</code>。用户/设备实际编号为 1 至 4、1 至 3：<code>reporter_a=1</code>、<code>engineer_a=2</code>、<code>admin_a=3</code>、<code>reporter_b=4</code>；投影仪=1（已停用）、空调=2、打印机=3。所有实测均以真实 <code>SELECT</code> 为准，旧教材中的 101/102/103 仅作隔离教学样本。</p>
 <h2 id="chapter-contracts-第一版的角色与流程">第一版的角色与流程</h2>

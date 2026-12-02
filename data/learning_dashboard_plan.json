@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "current_group": "engineering",
+  "current_group": "redis",
   "focus_tasks": [
-    "E03",
-    "E07",
-    "E09"
+    "R01",
+    "R02",
+    "R03"
   ],
   "optional_ids": [
     "P05",

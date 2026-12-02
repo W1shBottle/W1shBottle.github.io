@@ -5,7 +5,7 @@
   "weight": 90,
   "group": "tools",
   "draft": false,
-  "lastmod": "2026-12-01T00:00:00+08:00"
+  "lastmod": "2026-12-02T00:00:00+08:00"
 }
 
 更新：2026-11-28（方案与周号统一：全站统一使用第 1–17 周编号，将 **Redis（R01–R04）** 与 **RabbitMQ（M01–M04）** 纳入第 15–16 周主线，放弃 Spring AI，不再在 Java 侧编写大模型调用与离线评测；AI / Agent 方向留待二期以独立 Python 服务对接本项目，与微服务拆分概念一并列为后置扩展 `O01–O04`）。此前 11-25 草案中的 Java 侧 AI 条目（`B01–B09`、`C01–C04`、`D01–D02`）已移入历史归档，不再计入当前活跃看板分母。主线必修由 51 项调整为 **46 项**（另设 5 项按需/后置），原有 **6 项已验收（`J01–J06`）** 与 **22 项跟练中** 均保持不变，待学 18 项。
@@ -60,7 +60,7 @@ J07—J10作为沿途巩固项，不要求全部重新验收后才继续当前We
 - [ ] **S03【已练习，独立解释待巩固】多表查询**：JOIN/LEFT/RIGHT和别名已讲解；OPEN筛选得到打印机且处理人NULL，用户已反馈通过。继续在后续功能解释每个ON及NULL保留，不重抄整套查询。
 - [ ] **S04【已练习】统计和分页**：COUNT为2/1，LEFT JOIN用COUNT(t.id)统计工单，HAVING=0筛出无工单设备；稳定分页、同筛选总数及偏移后空页已有反馈。下一业务变体验证独立解释，暂不标成全部熟练。
 - [ ] **S05【已练习】事务与影响行数**：已练COMMIT/ROLLBACK、CHECK失败不自动撤销前一语句、条件更新及双连接version竞争；反馈A=1/B=0。Java条件更新、提交与模拟故障回滚已跟练；数据库状态流已接入乐观锁与操作日志事务，独立复盘继续巩固。
-- [ ] **S06【待学】索引与 EXPLAIN 实测**：为 `ticket` 和 `ticket_action_log` 设计高频查询联合索引（如 `(reporter_id, status, created_at)`、`(assignee_id, status, created_at)`），造 1—5 万条测试数据执行 `EXPLAIN`，对比优化前后 `type/key/rows` 并保留真实样本与记录。
+- [ ] **S06【已跟练，继续验收】索引与 EXPLAIN 实测**：已建 2 万行隔离表 `ticket_bench` 对比加联合索引前后 `EXPLAIN`（`type=index/filtered=1` → `type=ref/ref=const,const/filtered=100`），理解最左前缀与写入维护代价；已清理实验表并为真实 `ticket` 表正式建立 3 条覆盖三角色高频查询的联合索引。
 
 ## W：把 SQL 接成后端业务（A1）
 
@@ -77,15 +77,15 @@ J07—J10作为沿途巩固项，不要求全部重新验收后才继续当前We
 
 收口纯 Java 后端的工程规范、接口文档、测试与部署能力，为接入 Redis / RabbitMQ 与可靠交付打牢基础。
 
-- [ ] **E01【已跟练，继续验收】参数校验与统一响应**：已有 `ErrorResponse` 与 `GlobalExceptionHandler`；待接入 `spring-boot-starter-validation`（`@Valid`）、统一包装响应体 `Result<T>(code, message, data, requestId)`，并将 404/403/409 语义异常分类下沉到 Service 层。
-- [ ] **E02【已跟练，继续验收】认证与登录态**：已完成 Spring Security 引入、`BCryptPasswordEncoder`、`DatabaseUserDetailsService`（MySQL `app_user` 表）、Basic Auth 实测（`200/403/401`）与 `POST` 的 CSRF 排错；下一步引入自定义 `LoginUser`（去掉 Controller 越层查 `UserMapper`）并升级为 JWT + Redis 登录态管理。
+- [ ] **E01【已跟练，继续验收】参数校验与统一响应**：已引入 `spring-boot-starter-validation`（`@Valid` + 4 个请求 DTO 注解校验）、升级全站统一返回体 `Result<T>(code, message, data, requestId)` 并在 `GlobalExceptionHandler` 统一捕获 `MethodArgumentNotValidException`（Apifox 实测全部通过）；异常语义下沉 Service 按需收口。
+- [ ] **E02【已跟练，继续验收】认证与登录态**：已完成 Spring Security + MySQL `app_user`（BCrypt）登录与自定义 `LoginUser` + `@AuthenticationPrincipal`（彻底移除 Controller 越层 `UserMapper` 与重复查库）；下一步在里程碑 2 升级为 JWT + Redis 登录态与登出黑名单。
 - [ ] **E03【已跟练，继续验收】角色与资源归属授权**：已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条详情、动态分页列表（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、三态流转权限实测，并零模板独立交付启用设备接口 `GET /api/v1/devices`（`200/401`）；下一步推进 Controller 瘦身与 `LoginUser`。
 - [ ] **E04【已跟练，继续验收】业务事务与审计日志**：已亲手建出 `ticket_action_log` 表，在 `assign`/`resolve`/`close` 上用 `@Transactional` 绑定状态更新与写日志（实测 5 号工单 3 条流水提交），并亲手在隔离 H2 写出外键失败回滚测试（4 项全绿）；下一步补 `note` 处理说明列与真实 MySQL 隔离测试库回滚验证。
 - [ ] **E05【已跟练，继续验收】乐观锁、防重幂等与并发冲突**：已在 `assign`/`resolve`/`close` 三条状态操作上亲手接入并实测 `expectedVersion` 乐观锁（旧版本返回 `409`、成功递增版本）；下一步结合 `X-Request-Id` 与数据库唯一约束/Redis 实现创建幂等防重，并补真实多线程并发竞争测试。
 - [ ] **E06【待学】集成测试与并发测试**：保留现有 JUnit；基于真实 MySQL 隔离测试库补齐权限、事务回滚与多线程并发派单测试（验证并发竞争仅 1 次成功其余 409），区分单元/集成测试与 Mock/真实依赖。
-- [ ] **E07【待学】SLF4J 规范日志与排错**：接入 SLF4J + `OncePerRequestFilter` 注入 MDC `requestId`，记录关键业务结果与异常链，严禁输出密码、Token 与密钥；沉淀一次完整的复现→根因→修复→回归排错记录。
-- [ ] **E08【待学】Tomcat、Fat JAR 与 Docker/Linux 部署**：在 `pom.xml` 补齐 `spring-boot-maven-plugin` 打可执行 Fat JAR，显式配置内嵌 Tomcat 线程与连接队列参数；编写 `docker-compose.yml` 一键拉起 MySQL/Redis/RabbitMQ/应用，并在 Linux 环境下完成启动与日志/端口排错。
-- [ ] **E09【待学】OpenAPI 接口文档与技术交付文档**：接入 SpringDoc OpenAPI 3 / Knife4j 自动生成在线接口文档，编写《系统架构与接口设计文档》（含 ER 图、四态图、错误码与微服务演进设计），规范 SQL 与 README。
+- [ ] **E07【已跟练，继续验收】SLF4J 规范日志与排错**：已编写 `RequestIdFilter`（`OncePerRequestFilter` + `MDC.put/remove` 防线程池串台）、配置控制台 `[req=%X{requestId:-none}]`、在 `Result<T>` 自动回填 `MDC.get("requestId")` 并在 Service/ExceptionHandler 落地 SLF4J 日志，实测响应 JSON/响应头/控制台三处 `requestId` 一致。
+- [ ] **E08【已跟练，继续验收】Tomcat、Fat JAR 与 Docker/Linux 部署**：已在 `pom.xml` 切换 `spring-boot-maven-plugin` 打出 35.42 MB 可执行 Fat JAR，并显式配置内嵌 Tomcat 线程与连接队列参数；下一步在里程碑 4 补齐 `docker-compose.yml` 一键编排与 Linux 排错。
+- [ ] **E09【已跟练，继续验收】OpenAPI 接口文档与技术交付文档**：已引入适配 Boot 4 的 `springdoc-openapi-starter-webmvc-ui 3.1.1` 并放行白名单，浏览器打开 Swagger UI 自动呈现全部 8 个在线接口（OAS 3.1）；《系统架构与接口设计文档》留待里程碑 4 完善。
 - [ ] **E10【待学】Git 协作基本流程**：在练习分支完成一项修改，检查 diff，处理一次受控合并冲突；会区分工作区/暂存区/提交并保留有意义记录，不盲目回退未提交成果。
 
 **A阶段总验收：** 标准 RESTful 工单闭环＋三角色权限/事务/乐观锁/索引验证＋OpenAPI 文档与可复现 Fat JAR 启动；本人能独立改一个完整小功能并解释设计。只完成勾选文档不能算验收。

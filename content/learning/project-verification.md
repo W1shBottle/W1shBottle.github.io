@@ -2,7 +2,7 @@
   "title": "工单项目运行与验收",
   "description": "历次实测证据、事务回滚与权限验收记录，以及后续并发/压测验收标准。",
   "date": "2026-10-21T00:00:00+08:00",
-  "lastmod": "2026-12-01T00:00:00+08:00",
+  "lastmod": "2026-12-02T00:00:00+08:00",
   "weight": 190,
   "group": "project-docs",
   "draft": false
@@ -10,7 +10,7 @@
 
 [返回项目首页](/learning/project-docs/) · [需求](/learning/project-requirements/) · [设计](/learning/project-design/)
 
-核对日期：2026-12-01。本页按时间保留历次历史测试、学习者实测反馈与验收边界；第 10—21 节为前期快照，**最新 2026-11-25 至 12-01 认证授权、乐观锁四态闭环、审计日志回滚单测、动态分页与设备接口核对见文末第 22—24 节**。
+核对日期：2026-12-02。本页按时间保留历次历史测试、学习者实测反馈与验收边界；第 10—21 节为前期快照，**最新 2026-11-25 至 12-02 认证授权、乐观锁四态闭环、审计日志回滚单测、动态分页、设备接口及里程碑 1（A2）全线通关核对见文末第 22—25 节**。
 
 ## 1. 环境与构建
 
@@ -540,3 +540,17 @@ G待验：真实工具调用、歧义追问、无结果、无权、错误参数�
   - 学习者无模板独立新建 `DeviceItem`、`DeviceMapper`、`DeviceQueryService`、`DeviceController`（仅 `DeviceController` 有一行未用导入待清理）；
   - Apifox 实测：`reporter_a` 请求 `GET /api/v1/devices` 返回 `200` 且仅含启用的 2 号空调与 3 号打印机（排除停用的 1 号投影仪），未登录返回 `401`。
 - **下一步**：给 `DatabaseTicketController` 瘦身（自定义 `LoginUser` + `@Valid` + 统一返回体 `Result<T>`），随后做 `ticket` 联合索引 `EXPLAIN` 实测。
+
+## 25. 2026-12-02 里程碑 1（A2 工程规范收口）全线通关验收
+
+- **Controller 瘦身与统一契约（学习者实测）**：
+  - 新建 `LoginUser implements UserDetails` 并改造 `DatabaseUserDetailsService` 与 `DatabaseTicketController`（移除 `UserMapper` 依赖），Apifox 实测 `reporter_a` 列表 `200` / 越权 5 号单 `403` / `admin_a` 5 号日志 `200`；
+  - 接入 `spring-boot-starter-validation`（`@Valid` 修正至 `@RequestBody` 参数前）与全站统一返回体 `Result<T>`，Apifox 实测空标题、缺 `deviceId`、负数 `engineerId` 均返回 `400` 中文提示且全站统一 `{ code, message, data, requestId }`。
+- **链路日志、OpenAPI 与 Fat JAR（学习者实测 + Maven 打包验证）**：
+  - 新建 `RequestIdFilter`（`OncePerRequestFilter` + `MDC.put/remove`）并在 `Result` / `application.properties` / Service / ExceptionHandler 接入 SLF4J 日志；Apifox 实测响应 JSON、响应头 `X-Request-Id` 与控制台 `[req=xxxx]` 三处完全一致，自定义头 `X-Request-Id: test-req-001` 准确回显；
+  - 引入 `springdoc-openapi-starter-webmvc-ui:3.1.1` 并放行 Swagger 白名单，浏览器打开 `/swagger-ui/index.html` 完整展示 8 个在线接口（OAS 3.1）；
+  - 切换 `spring-boot-maven-plugin` 并显式配置内嵌 Tomcat 参数，`mvn -DskipTests package` 产出 **35.42 MB** 可执行 Fat JAR。
+- **联合索引与 `EXPLAIN` 实测（学习者实测）**：
+  - 建无外键隔离实验表 `ticket_bench` 灌入 20,000 条模拟工单，对 `WHERE reporter_id = 1 AND status = 'OPEN' ORDER BY id DESC LIMIT 10` 执行 `EXPLAIN` 对比：加索引前 `possible_keys=<null>, type=index, key=PRIMARY, filtered=1`；加联合索引 `(reporter_id, status, id)` 后变为 `type=ref, key=idx_bench_reporter_status_id, ref=const,const, filtered=100`；
+  - 实验后删除 `ticket_bench`，并为真实 `ticket` 表正式建立 `idx_ticket_reporter_status_id`、`idx_ticket_assignee_status_id`、`idx_ticket_status_id` 3 条联合索引。
+- **下一步**：正式开启 **里程碑 2（M1 Redis 缓存与幂等）**。

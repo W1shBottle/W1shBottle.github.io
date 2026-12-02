@@ -5,7 +5,7 @@
   "weight": 10,
   "group": "start",
   "draft": false,
-  "lastmod": "2026-12-01T00:00:00+08:00"
+  "lastmod": "2026-12-02T00:00:00+08:00"
 }
 
 更新于 2026-11-28（纯 Java 后端统一周号定稿：第 1–17 周）。围绕同一个**设备运维工单平台**，基于 **Java 21 / Spring Boot / MyBatis / MySQL / Redis / RabbitMQ** 推进 **A1 → A2 → M1 Redis（R01–R04）→ M2 RabbitMQ（M01–M04）**，不采用 Spring AI；AI / Agent 能力留待二期直接以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。完整周次与阶段任务见[阶段日程](/learning/schedule/)与[技能清单](/learning/checklists/)。
@@ -33,11 +33,11 @@
 
 项目目录：`JavaProject`，包名 `cn.wishbottle.opsticket`，已清理早期控制台/文件演示代码并按标准 8 子包（`config`/`controller`/`domain`/`dto`/`exception`/`mapper`/`repository`/`service`）组织。
 
-## 当前接续点（2026-12-01）
+## 当前接续点（2026-12-02）
 
-- **已完成跟练与实测**：真实 MySQL 跑通创建、派单（`assign`）、指定工程师解决（`resolve`）、原报障人验收关闭（`close`）四态闭环；落地 Spring Security + MySQL `app_user` 登录、`@PreAuthorize` 角色授权，完成 `/api/v1/tickets` 路径收口、下线 3 个无权限调试读接口、`TicketMapper.xml` 动态筛选与 `PageResult<T>` 分页实测，以及零模板独立交付 `GET /api/v1/devices`（`200/401`）；在三条状态操作上实测 `expectedVersion` 乐观锁（`409`）；新建 `ticket_action_log` 表并用 `@Transactional` 绑定状态变更与审计日志，在隔离 H2 中编写外键失败回滚测试（4 项全绿）。
-- **主线验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固保持 **22 项**，待学 **18 项**。
-- **下一步（第 14 周继续）**：引入自定义 `LoginUser`、`@Valid` 与统一返回体 `Result<T>` 瘦身 Controller，随后补 `ticket` 联合索引 `EXPLAIN`、OpenAPI 接口文档、SLF4J + MDC 日志及可执行 Fat JAR / Tomcat 参数配置，再按第 15–17 周依次完成 Redis、RabbitMQ 与并发部署交付。
+- **里程碑 1（A2 工程规范收口）已全线通关**：真实 MySQL 跑通创建、派单（`assign`）、指定工程师解决（`resolve`）、原报障人验收关闭（`close`）四态闭环；落地 Spring Security + MySQL `app_user` 登录、`LoginUser` + `@AuthenticationPrincipal` 去掉 Controller 越层查库、`@Valid` 参数校验、全站统一返回体 `Result<T>`、`RequestIdFilter` + SLF4J MDC `requestId` 链路追踪、SpringDoc OpenAPI 3 在线文档（8 接口 OAS 3.1）、`spring-boot-maven-plugin` 35.42MB 可执行 Fat JAR 与内嵌 Tomcat 参数；完成 `/api/v1/tickets` XML 动态筛选分页、零模板独立交付 `GET /api/v1/devices`、2 万行隔离表联合索引 `EXPLAIN` 实测（并为 `ticket` 表正式建立 3 条联合索引）、`expectedVersion` 乐观锁与 H2 外键失败回滚测试（4 项全绿）。
+- **主线验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固增至 **26 项**（新增 `S06`/`E07`/`E08`/`E09`），待学 **14 项**。
+- **下一步（正式开启里程碑 2：M1 Redis 缓存与幂等）**：Docker 启动本机 Redis，接入 `spring-boot-starter-data-redis`，依次落地 JWT + Redis 登录态与登出黑名单、设备/工单 Cache-Aside 缓存（防穿透/雪崩/删缓存）及 `X-Request-Id` 防重幂等，随后推进 M2 RabbitMQ 与并发部署交付。
 
 ## 纯 Java 后端核心交付边界
 

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-01",
-  "stage": "统一第 1–17 周纯 Java 后端路线：当前第 14 周 A2 工程收口，第 15–17 周推进 Redis、RabbitMQ 与并发部署",
+  "updated": "2026-12-02",
+  "stage": "纯 Java 后端里程碑冲刺：里程碑 1（A2 工程规范收口）已全线通关，正式进入里程碑 2（M1 Redis 缓存与幂等）",
   "projects": {
     "ops-ticket": "设备运维工单"
   },
@@ -235,6 +235,16 @@
       "verification": "经代码复核修正 TicketMapper.xml 中 countSummaries 重名与多余 ORDER BY/LIMIT 以及 Controller 中 keyword 误用枚举校验、作用域与旧返回方法后，本人用 Apifox 实测全部通过：GET /api/v1/tickets?page=1&size=2 返回最新 2 条（id 6/5）、total=5、totalPages=3，组合筛选与角色隔离正常，page=0/size=101/status=INVALID 均返回 400；独立交付的 GET /api/v1/devices 实测 reporter_a 返回 200（仅 2 号空调/3 号打印机，排除停用 1 号投影仪）、未登录返回 401。既有 6 项已验收（J01–J06）与 22 项跟练中保持不变。",
       "next": "给 DatabaseTicketController 瘦身（自定义 LoginUser 去掉 Controller 越层查 UserMapper + @Valid 参数校验 + 统一响应体 Result<T>），随后补 ticket 高频联合索引并用 EXPLAIN 实测。",
       "note": "/posts/ops-ticket-20261201/"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "ops-ticket",
+      "status": "reviewed",
+      "title": "工程规范收口：LoginUser、@Valid、链路日志、OpenAPI 与联合索引 EXPLAIN",
+      "summary": "调整为纯里程碑全速驱动模式，一次性打穿里程碑 1（A2 工程规范收口）：自定义 LoginUser 去掉 Controller 越层查 UserMapper，接入 @Valid 参数校验与全站统一返回体 Result<T>，落地 RequestIdFilter + SLF4J MDC requestId 链路追踪、SpringDoc OpenAPI 3 在线文档、spring-boot-maven-plugin 35.42MB 可执行 Fat JAR 与内嵌 Tomcat 参数，并完成 2 万行隔离表联合索引 EXPLAIN 对比与真实 ticket 表 3 条联合索引落地。",
+      "verification": "经复核修正 @Valid 贴错位置、GlobalExceptionHandler 类型笔误/Logger 类名、create 日志落库顺序后，Apifox 实测全部通过：LoginUser 多角色 200/403、@Valid 空标题/缺 deviceId/负数 engineerId 返回 400 中文提示、Result<T> 统一外包装、X-Request-Id 与控制台 [req=xxxx] 三处一致；浏览器访问 Swagger UI 呈现全部 8 个接口；Maven 打出 35.42MB Fat JAR；2 万行隔离表 EXPLAIN 对比由 type=index/filtered=1 提升为 type=ref/ref=const,const/filtered=100，并已清理实验表为真实 ticket 表建 3 条联合索引。主线 46 项中已验收保持 6 项（J01–J06），跟练中由 22 增至 26 项（新增 S06/E07/E08/E09）。",
+      "next": "正式开启里程碑 2（M1 Redis 缓存与幂等）：Docker 启动本机 Redis 并接入 spring-boot-starter-data-redis，依次落地 JWT + Redis 登录态、设备/工单 Cache-Aside 缓存与 X-Request-Id 防重幂等。",
+      "note": "/posts/ops-ticket-20261202/"
     }
   ],
   "current_project": "ops-ticket"

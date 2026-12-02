@@ -5,18 +5,18 @@
   "weight": 15,
   "group": "start",
   "draft": false,
-  "lastmod": "2026-12-01T00:00:00+08:00"
+  "lastmod": "2026-12-02T00:00:00+08:00"
 }
 
 > 本页说明项目整体路线；具体代码现状与验收记录请配合[项目文档](/learning/project-docs/)和[学习时间线](/learning/#progress)阅读。计划中的能力不代表已经实现或掌握。
 
 更新于 2026-11-28。项目统一采用 **Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4 / Redis / RabbitMQ**，专注打造贴近设备/工业软件与互联网后台真实场景的纯 Java 后端系统；不采用 Spring AI，AI / Agent 能力留待二期以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。
 
-## 当前实测进展（2026-12-01）
+## 当前实测进展（2026-12-02）
 
-- **A1 核心业务**：已在真实 MySQL 跑通创建、派单（`assign`）、解决（`resolve`）、验收关闭（`close`）四态闭环，完成早期控制台/文件版旧代码清理并整理为标准 Spring Boot 8 子包分层。
-- **A2 工程化（当前阶段）**：已实测 Spring Security + MySQL `app_user` 登录、`@PreAuthorize` 角色授权，完成 `/api/v1/tickets` 路径收口、下线 3 个无权限调试读接口、`TicketMapper.xml` 动态筛选与 `PageResult<T>` 分页实测，以及零模板独立交付启用设备接口 `GET /api/v1/devices`（`200/401`）；已实测 `expectedVersion` 乐观锁（`409`）、`ticket_action_log` 审计表 + `@Transactional` 事务绑定与 H2 外键失败回滚测试（4 项全绿）。下一步推进 Controller 瘦身（`LoginUser`/`@Valid`/`Result<T>`）、联合索引 `EXPLAIN`、OpenAPI 文档、SLF4J 日志与 Fat JAR 后进入 M1/M2。
-- **M1 Redis / M2 RabbitMQ / 二期 Python Agent**：尚未开始编码，按第 14–17 周统一计划逐步推进。
+- **A1 核心业务**：已在真实 MySQL 跑通创建、派单（`assign`）、解决（`resolve`）、验收关闭（`close`）四态闭环，完成早期控制台/文件版旧代码清理并整理为标准 Spring Boot 8 子包分层；已完成 2 万行隔离表联合索引 `EXPLAIN` 实测并为真实 `ticket` 表正式建立 3 条联合索引。
+- **A2 工程化（里程碑 1 已全线通关）**：已实测 Spring Security + MySQL `app_user` 登录、`LoginUser` + `@AuthenticationPrincipal`、`@Valid` 参数校验、全站统一返回体 `Result<T>`、`RequestIdFilter` + SLF4J MDC `requestId` 链路追踪、SpringDoc OpenAPI 3 在线文档（8 接口 OAS 3.1）、`spring-boot-maven-plugin` 35.42MB Fat JAR 与内嵌 Tomcat 参数、`TicketMapper.xml` 动态分页、`GET /api/v1/devices`、`expectedVersion` 乐观锁（`409`）及 H2 外键失败回滚测试（4 项全绿）。
+- **M1 Redis（当前开启）/ M2 RabbitMQ / 二期 Python Agent**：正式进入里程碑 2（M1 Redis 缓存与幂等），随后全速推进 M2 RabbitMQ 与并发部署交付。
 
 ## 目标与阶段
 

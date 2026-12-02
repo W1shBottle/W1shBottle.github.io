@@ -2,7 +2,7 @@
   "title": "设备运维工单项目文档",
   "description": "纯 Java 后端（Spring Boot + MyBatis + MySQL + Redis + RabbitMQ）当前实现、接口与第 1–17 周统一进度。",
   "date": "2026-10-21T00:00:00+08:00",
-  "lastmod": "2026-12-01T00:00:00+08:00",
+  "lastmod": "2026-12-02T00:00:00+08:00",
   "weight": 160,
   "group": "project-docs",
   "draft": false
@@ -12,7 +12,7 @@
 
 围绕“设备报修 → 派单 → 处理 → 验收”持续演进的 **纯 Java 后端实战项目**（Spring Boot + MyBatis + MySQL，规划接入 Redis 与 RabbitMQ）。项目已完成从早期内存/文件控制台原型向真实数据库 Web 后端的完整切换，并清理旧文件仓库与控制台演示代码，按标准 Spring Boot 8 子包组织。
 
-文档核对日期：2026-12-01。截至 2026-12-01，真实 MySQL 已跑通 `OPEN → IN_PROGRESS → RESOLVED → CLOSED` 四态闭环、Spring Security 数据库登录（MySQL `app_user` + BCrypt）、`@PreAuthorize` 角色授权、`/api/v1/tickets` 路径收口与下线无权限调试接口、`TicketMapper.xml` 动态筛选分页（`PageResult<T>`）与三角色归属隔离、零模板独立交付 `GET /api/v1/devices` 启用设备查询、创建工单自动绑定登录人、`expectedVersion` 乐观锁（`409`），以及 `ticket_action_log` 操作审计表 + `@Transactional` 事务绑定与 H2 外键失败自动回滚测试（4 项全绿）。当前处于统一 **第 14 周 A2 工程收口**，第 15–17 周依次完成 Redis、RabbitMQ 与并发部署压测；不采用 Spring AI，AI / Agent 能力留待二期以独立 Python（FastAPI + LangGraph）服务对接本项目。
+文档核对日期：2026-12-02。**里程碑 1（A2 工程规范收口）已全线通关**：真实 MySQL 跑通四态闭环、`LoginUser` + `@AuthenticationPrincipal` 去掉 Controller 越层查库、`@Valid` 参数校验、全站统一返回体 `Result<T>`、`RequestIdFilter` + SLF4J MDC `requestId` 链路追踪、SpringDoc OpenAPI 3 在线文档（OAS 3.1，8 接口）、`spring-boot-maven-plugin` 35.42MB 可执行 Fat JAR 与内嵌 Tomcat 参数、`TicketMapper.xml` 动态筛选分页（`PageResult<T>`）、`GET /api/v1/devices` 启用设备查询、`ticket` 表 3 条高频联合索引（2 万行隔离表 `EXPLAIN` 实测通过）、`expectedVersion` 乐观锁（`409`）及 `ticket_action_log` + `@Transactional` H2 外键回滚测试（4 项全绿）。接下来正式进入 **里程碑 2（M1 Redis 缓存与幂等）** → **里程碑 3（M2 RabbitMQ）** → **里程碑 4（并发测试与 Docker 部署）**。
 
 ## 项目文档
 
@@ -64,7 +64,7 @@ mvn clean test
 mvn compile
 ```
 
-在 IDEA 中使用 JDK 21 运行 `cn.wishbottle.opsticket.OpsTicketApplication`（默认端口 8080）。`pom.xml` 尚未接入 `spring-boot-maven-plugin`，可执行 Web Fat JAR 与内嵌 Tomcat 线程池参数配置列入第 14 周任务。
+在 IDEA 中使用 JDK 21 运行 `cn.wishbottle.opsticket.OpsTicketApplication`（默认端口 8080，在线接口文档访问 `http://127.0.0.1:8080/swagger-ui/index.html`）。`pom.xml` 已接入 `spring-boot-maven-plugin`，执行 `mvn package` 可打出包含内嵌 Tomcat 的可执行 Fat JAR（约 35.42 MB），并在 `application.properties` 显式配置了 Tomcat 线程池与连接队列参数。
 
 ### 自动化测试现状
 
@@ -100,9 +100,8 @@ JavaProject/
 
 ## 已知限制（当前待收口项）
 
-- `DatabaseTicketController` 目前直接注入 `UserMapper` 并存在较多手动判空与回查分支，待引入自定义 `LoginUser`、`@Valid`、统一返回体 `Result<T>` 并将异常分类下沉到 `Service`。
-- 认证目前为 HTTP Basic + 临时关闭 CSRF，待第 15 周升级为 Spring Security + JWT + Redis 登录态管理。
-- `ticket` 联合索引、`ticket_action_log.note` 处理说明列、创建 `X-Request-Id` 幂等防重、OpenAPI 接口文档、SLF4J + MDC 日志、可执行 Fat JAR、Redis 缓存与 RabbitMQ 异步通知/死信超时告警均列入下方第 14–17 周计划逐步落地。
+- 认证目前为 HTTP Basic + 临时关闭 CSRF，下一步在里程碑 2 升级为 Spring Security + JWT + Redis 登录态与登出黑名单。
+- Redis 缓存（Cache-Aside 防穿透/雪崩/删缓存）、创建 `X-Request-Id` 防重幂等、RabbitMQ `AFTER_COMMIT` 异步通知与 TTL+DLX 超时告警、真实 MySQL 多线程并发派单测试及 Docker Compose 一键编排按里程碑 2–4 全速落地。
 
 ## 学习进度与下一步（2026-11-28 更新）
 
@@ -117,4 +116,4 @@ JavaProject/
 | 并发测试、部署与压测交付 | 第 17 周 | 真实 MySQL 隔离回滚与多线程并发派单测试、Docker Compose 一键编排与 Linux 排错、缓存前后压测对比、《架构与接口设计文档》（含微服务演进方案） | 多线程并发派单仅 1 次成功其余 409、一键拉起全套服务与真实压测记录 |
 | 二期独立 Python Agent（后置 O02–O04） | 二期按需 | 另起独立 `ops-agent-py`（FastAPI + LangGraph），复用本项目 OpenAPI / JWT / 乐观锁 / Redis / RabbitMQ | 不阻挡纯 Java 后端交付，二期完成后形成双栈能力 |
 
-**下一项亲手任务（第 14 周 · Step 4）**：给 `DatabaseTicketController` 瘦身（引入自定义 `LoginUser` 去掉 Controller 越层查 `UserMapper`、`@Valid` 参数校验与统一返回体 `Result<T>`），随后补齐 `ticket` 高频联合索引 `EXPLAIN` 验证。
+**下一项亲手任务（正式开启里程碑 2：M1 Redis 缓存与幂等）**：Docker 启动本机 Redis 实例，接入 `spring-boot-starter-data-redis` 跑通读写与 TTL，随后依次落地 JWT + Redis 登录态与登出黑名单、设备/工单 Cache-Aside 缓存及 `X-Request-Id` 防重幂等。
