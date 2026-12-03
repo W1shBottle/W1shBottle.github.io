@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-02",
-  "stage": "纯 Java 后端里程碑冲刺：里程碑 1（A2 工程规范收口）已全线通关，正式进入里程碑 2（M1 Redis 缓存与幂等）",
+  "updated": "2026-12-04",
+  "stage": "纯 Java 后端里程碑冲刺：里程碑 2（M1 Redis 缓存、幂等与 JWT 认证）已全线通关，正式进入里程碑 3（M2 RabbitMQ 异步与死信）",
   "projects": {
     "ops-ticket": "设备运维工单"
   },
@@ -245,6 +245,16 @@
       "verification": "经复核修正 @Valid 贴错位置、GlobalExceptionHandler 类型笔误/Logger 类名、create 日志落库顺序后，Apifox 实测全部通过：LoginUser 多角色 200/403、@Valid 空标题/缺 deviceId/负数 engineerId 返回 400 中文提示、Result<T> 统一外包装、X-Request-Id 与控制台 [req=xxxx] 三处一致；浏览器访问 Swagger UI 呈现全部 8 个接口；Maven 打出 35.42MB Fat JAR；2 万行隔离表 EXPLAIN 对比由 type=index/filtered=1 提升为 type=ref/ref=const,const/filtered=100，并已清理实验表为真实 ticket 表建 3 条联合索引。主线 46 项中已验收保持 6 项（J01–J06），跟练中由 22 增至 26 项（新增 S06/E07/E08/E09）。",
       "next": "正式开启里程碑 2（M1 Redis 缓存与幂等）：Docker 启动本机 Redis 并接入 spring-boot-starter-data-redis，依次落地 JWT + Redis 登录态、设备/工单 Cache-Aside 缓存与 X-Request-Id 防重幂等。",
       "note": "/posts/ops-ticket-20261202/"
+    },
+    {
+      "date": "2026-12-04",
+      "project": "ops-ticket",
+      "status": "reviewed",
+      "title": "Redis 实战全链路：Cache-Aside 缓存、X-Request-Id 防重幂等与 JWT 登出黑名单",
+      "summary": "合并整理 12 月 3 日至 4 日凌晨的里程碑 2（M1 Redis）全链路实战：Docker 起 redis:7 容器并接入 spring-boot-starter-data-redis，落地设备列表与工单详情 Cache-Aside（随机 TTL 防雪崩、60s 空值防穿透、assign/resolve/close 写后删缓存），在创建工单落地基于 X-Request-Id 与 Redis SETNX 的防重幂等（201/409），并将认证升级为 JJWT 0.12.6（jjwt-gson）无状态登录、JwtAuthenticationFilter 鉴权与 Redis 登出黑名单。",
+      "verification": "本人全部手写并在本机 Docker Redis + MySQL + Apifox 实测通过：设备列表与 5 号工单详情命中/未命中回源日志及 redis-cli 键值/TTL 正常，999999 不存在工单命中 60s 空值缓存，6 号工单派单后自动删缓存并回源读出最新 IN_PROGRESS v1；同 X-Request-Id 连续创建返回 201 与 409；JWT 错密码 401、正确登录 200、Bearer 访问 /api/v1/tickets 200 且三角色隔离正常、logout 写入 auth:jwt:blacklist:{jti} 后旧 Token 复访返回 401。主线 46 项中已验收保持 6 项（J01–J06），跟练中由 26 增至 29 项（新增 R01/R02/R03），缓存前后压测对比（R04）留待里程碑 4。",
+      "next": "正式开启里程碑 3（M2 RabbitMQ 异步通知与延迟告警）：Docker 启动 RabbitMQ（含管理控制台）并接入 spring-boot-starter-amqp，依次落地 AFTER_COMMIT 异步通知与 TTL + 死信队列（DLX）SLA 超时告警。",
+      "note": "/posts/ops-ticket-20261204/"
     }
   ],
   "current_project": "ops-ticket"

@@ -27,7 +27,7 @@
     <p class="stack mono">Java 21 / Spring Boot / MyBatis / MySQL / Redis / RabbitMQ</p>
     {{ $timeline := site.Data.learning_progress }}
     {{ $latest := index (where (sort $timeline.entries "date" "desc") "project" $timeline.current_project) 0 }}
-    <ol class="steps"><li class="done"><span class="dot"></span>MyBatis 四态闭环与标准分包</li><li class="done"><span class="dot"></span>MySQL 登录与乐观锁校验</li><li class="current"><span class="dot"></span>{{ $latest.title }}<small>{{ time.Format "2006.01.02" $latest.date }} · 最近记录</small></li></ol>
+    <ol class="steps"><li class="done"><span class="dot"></span>MyBatis 四态闭环与标准分包</li><li class="done"><span class="dot"></span>A2 工程规范收口与联合索引</li><li class="current"><span class="dot"></span>{{ $latest.title }}<small>{{ time.Format "2006.01.02" $latest.date }} · 最近记录</small></li></ol>
     {{ with site.Data.learning_dashboard }}
     <a class="home-learning-progress" href="/learning/#dashboard" aria-label="查看学习进度：{{ .stats.percent }}% 任务已验收，{{ .stats.practicing }} 项跟练中">
       <span>学习计划 · 任务验收<strong>{{ .stats.percent }}%</strong></span>

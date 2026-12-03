@@ -2,7 +2,7 @@
   "title": "工单项目设计与数据约定",
   "description": "标准 8 子包架构、四表结构、权限与乐观锁契约，以及 Redis/RabbitMQ 与二期对接边界。",
   "date": "2026-10-21T00:00:00+08:00",
-  "lastmod": "2026-12-02T00:00:00+08:00",
+  "lastmod": "2026-12-04T00:00:00+08:00",
   "weight": 180,
   "group": "project-docs",
   "draft": false
@@ -12,7 +12,7 @@
 
 [返回项目首页](/learning/project-docs/) · [需求](/learning/project-requirements/) · [运行与验收](/learning/project-verification/)
 
-核对日期：2026-12-02。第 1—9 节保留早期控制台与文件仓库学习快照（对应旧代码已于 2026-11-26 先 Git 存档后清理，项目已切换为标准 Spring Boot 8 子包数据库架构）；第 10—20 节保留阶段演进快照；**当前真实结构、工程规范（LoginUser/@Valid/Result/MDC/OpenAPI/Fat JAR/联合索引）及 Redis/RabbitMQ 演进设计请以文末第 21 节为准**。
+核对日期：2026-12-04。第 1—9 节保留早期控制台与文件仓库学习快照（对应旧代码已于 2026-11-26 先 Git 存档后清理，项目已切换为标准 Spring Boot 8 子包数据库架构）；第 10—20 节保留阶段演进快照；**当前真实结构、工程规范（LoginUser/@Valid/Result/MDC/OpenAPI/Fat JAR/联合索引）、已落地的 Redis/JWT 实战架构及 RabbitMQ 演进设计请以文末第 21 节为准**。
 
 2026-10-28 环境补充：本机数据库为 MySQL 8.4.13，驱动为 Connector/J 26.10.0。独立 JdbcTicketQueryDemo 已完成参数化状态查询、SQL NULL读取和方法提取；它直接查询练习库，没有接入下图的正式Service/Repository。正式业务仍使用内存/文件仓库；10月29日更新事务跟练见第13节。环境维护与验收见[运行与验收第 10 节](/learning/project-verification/#10-2026-10-28-mysql-升级验收)。
 
@@ -416,6 +416,10 @@ HTTP Client → Spring Security (DatabaseUserDetailsService + BCrypt + @PreAutho
 
 - **认证与三角色归属隔离**：登录走 `app_user` 表 BCrypt 校验，通过自定义 `LoginUser implements UserDetails` 携带 `userId`/`role`，Controller 使用 `@AuthenticationPrincipal LoginUser` 彻底移除 `UserMapper` 越层依赖与重复查库；路径已统一收口至 `/api/v1/tickets` 与 `/api/v1/devices` 并下线 3 个无权限调试读接口；`GET /api/v1/tickets` 通过 `TicketMapper.xml` 实现三角色隔离动态分页（`PageResult<T>`）。
 - **工程规范与可观测性（里程碑 1 已通关）**：请求 DTO 全部接入 `@Valid`（`jakarta.validation`）；全站统一返回体 `Result<T>(code, message, data, requestId)`；`RequestIdFilter`（`OncePerRequestFilter`，最高优先级）写入 `MDC` 与 `X-Request-Id` 响应头并在 `finally` 清理防线程池串台；接入 SpringDoc OpenAPI 3（`3.1.1`，放行 Swagger 白名单）、`spring-boot-maven-plugin` 可执行 Fat JAR 与 Tomcat 线程参数；真实 `ticket` 表已建 3 条覆盖三角色查询的联合索引。
+- **Redis 缓存、防重幂等与 JWT 无状态认证（里程碑 2 已通关）**：
+  - Docker 启动本机 `ops-redis`（`redis:7`）并接入 `spring-boot-starter-data-redis`；`DeviceQueryService` 与 `DatabaseTicketQueryService` 落地 `device:enabled:list` 与 `ticket:detail:{id}` Cache-Aside（`300 + 0~60s` 随机 TTL 防雪崩、`"NULL"` 60s 空值缓存防穿透），`DatabaseTicketCommandService` 在 `assign`/`resolve`/`close` 更新 1 行后调用 `evictTicketCache` 删除详情缓存；
+  - `DatabaseTicketController.create` 结合请求头 `X-Request-Id` 与 Redis `setIfAbsent("idemp:ticket:create:{userId}:{reqId}", "1", 60s)` 拦截重复提交（返回 `409`，异常时删 key 释放）；
+  - 引入 `jjwt 0.12.6`（`jjwt-api`/`jjwt-impl`/`jjwt-gson` 兼容 Spring Boot 4 / Jackson 3），新建 `JwtUtil`、`LoginRequest`、`AuthController`（`POST /api/v1/auth/login` 与 `logout` 写入 `auth:jwt:blacklist:{jti}` 剩余寿命 TTL）和 `JwtAuthenticationFilter`（校验签名与 Redis 黑名单，还原 `LoginUser` 注入 `SecurityContextHolder`），`DemoSecurityConfig` 切为 `SessionCreationPolicy.STATELESS` 并淘汰 HTTP Basic。
 - **乐观锁与审计日志事务**：`assign`/`resolve`/`close` 在 SQL `WHERE` 中同时校验 `id`、前置状态、归属/工程师资格与 `version = #{expectedVersion}`，并在 `Service` 层通过 `@Transactional` 与 `TicketActionLogMapper.insertLog` 同事务执行（H2 外键失败回滚单测已验证自动回滚）。
 
 ### 2026-11-28 演进设计（第 14–17 周纯 Java 后端 + 二期 Python Agent 预留）

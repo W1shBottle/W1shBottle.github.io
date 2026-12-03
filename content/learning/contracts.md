@@ -5,10 +5,10 @@
   "weight": 100,
   "group": "tools",
   "draft": false,
-  "lastmod": "2026-12-02T00:00:00+08:00"
+  "lastmod": "2026-12-04T00:00:00+08:00"
 }
 
-2026-12-02 核对：项目已按标准 8 子包分层并**全线通关里程碑 1（A2 工程规范收口）**——所有接口统一收口至 `/api/v1/tickets` 与 `/api/v1/devices`，全站统一返回体 `Result<T>(code, message, data, requestId)` 配合 `RequestIdFilter` + SLF4J MDC 链路追踪、`LoginUser` + `@AuthenticationPrincipal`、`@Valid` 校验、SpringDoc OpenAPI 3 在线文档、35.42MB 可执行 Fat JAR 与 Tomcat 参数、`ticket` 表 3 条联合索引（2 万行 `EXPLAIN` 对比验证通过），以及四态闭环 + 乐观锁 + `@Transactional` 审计日志与 H2 外键回滚测试。下一步正式进入 **里程碑 2（M1 Redis 缓存与幂等）** → **里程碑 3（M2 RabbitMQ）** → **里程碑 4（并发测试与 Docker 部署）**。
+2026-12-04 核对：项目已**全线通关里程碑 1（A2 工程规范收口）与里程碑 2（M1 Redis 缓存、幂等与 JWT 认证）**——所有接口统一收口至 `/api/v1/auth`、`/api/v1/tickets` 与 `/api/v1/devices`，全站采用 `Result<T>(code, message, data, requestId)` + `RequestIdFilter` MDC 链路追踪、`@Valid`、OpenAPI 3、35.42MB Fat JAR 与 `ticket` 表 3 条联合索引；认证已由 HTTP Basic 升级为 **JWT 无状态认证（`STATELESS` + `JwtAuthenticationFilter`）与 Redis 登出黑名单（`auth:jwt:blacklist:{jti}`）**；设备列表与工单详情已接入 Redis Cache-Aside（随机 TTL + 60s 空值防穿透 + 写后删缓存），创建工单已落地 `X-Request-Id` SETNX 防重幂等（`201/409`）。下一步正式进入 **里程碑 3（M2 RabbitMQ）** → **里程碑 4（并发测试、缓存压测与 Docker 部署）**。
 
 ## 当前样本和状态
 

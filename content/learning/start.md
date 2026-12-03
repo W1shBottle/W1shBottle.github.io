@@ -5,7 +5,7 @@
   "weight": 10,
   "group": "start",
   "draft": false,
-  "lastmod": "2026-12-02T00:00:00+08:00"
+  "lastmod": "2026-12-04T00:00:00+08:00"
 }
 
 更新于 2026-11-28（纯 Java 后端统一周号定稿：第 1–17 周）。围绕同一个**设备运维工单平台**，基于 **Java 21 / Spring Boot / MyBatis / MySQL / Redis / RabbitMQ** 推进 **A1 → A2 → M1 Redis（R01–R04）→ M2 RabbitMQ（M01–M04）**，不采用 Spring AI；AI / Agent 能力留待二期直接以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。完整周次与阶段任务见[阶段日程](/learning/schedule/)与[技能清单](/learning/checklists/)。
@@ -33,11 +33,11 @@
 
 项目目录：`JavaProject`，包名 `cn.wishbottle.opsticket`，已清理早期控制台/文件演示代码并按标准 8 子包（`config`/`controller`/`domain`/`dto`/`exception`/`mapper`/`repository`/`service`）组织。
 
-## 当前接续点（2026-12-02）
+## 当前接续点（2026-12-04）
 
-- **里程碑 1（A2 工程规范收口）已全线通关**：真实 MySQL 跑通创建、派单（`assign`）、指定工程师解决（`resolve`）、原报障人验收关闭（`close`）四态闭环；落地 Spring Security + MySQL `app_user` 登录、`LoginUser` + `@AuthenticationPrincipal` 去掉 Controller 越层查库、`@Valid` 参数校验、全站统一返回体 `Result<T>`、`RequestIdFilter` + SLF4J MDC `requestId` 链路追踪、SpringDoc OpenAPI 3 在线文档（8 接口 OAS 3.1）、`spring-boot-maven-plugin` 35.42MB 可执行 Fat JAR 与内嵌 Tomcat 参数；完成 `/api/v1/tickets` XML 动态筛选分页、零模板独立交付 `GET /api/v1/devices`、2 万行隔离表联合索引 `EXPLAIN` 实测（并为 `ticket` 表正式建立 3 条联合索引）、`expectedVersion` 乐观锁与 H2 外键失败回滚测试（4 项全绿）。
-- **主线验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固增至 **26 项**（新增 `S06`/`E07`/`E08`/`E09`），待学 **14 项**。
-- **下一步（正式开启里程碑 2：M1 Redis 缓存与幂等）**：Docker 启动本机 Redis，接入 `spring-boot-starter-data-redis`，依次落地 JWT + Redis 登录态与登出黑名单、设备/工单 Cache-Aside 缓存（防穿透/雪崩/删缓存）及 `X-Request-Id` 防重幂等，随后推进 M2 RabbitMQ 与并发部署交付。
+- **里程碑 1（A2）与里程碑 2（M1 Redis）已全线通关**：除真实 MySQL 四态闭环、`LoginUser`、`@Valid`、`Result<T>`、`RequestIdFilter` + MDC、OpenAPI 3、35.42MB Fat JAR、联合索引 `EXPLAIN`、乐观锁与 H2 回滚测试外，12 月 3 日至 4 日凌晨已完成 Docker `ops-redis` + Spring Data Redis 接入、设备/工单详情 Cache-Aside（随机 TTL 防雪崩、`"NULL"` 60s 防穿透、`assign`/`resolve`/`close` 写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`），以及 JWT 无状态认证 + `JwtAuthenticationFilter` + Redis 登出黑名单全链路实测。
+- **主线验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固增至 **29 项**（新增 `R01`/`R02`/`R03`），待学 **11 项**。
+- **下一步（正式开启里程碑 3：M2 RabbitMQ 异步与死信）**：Docker 启动 RabbitMQ（含管理控制台）并接入 `spring-boot-starter-amqp`，落地 `@TransactionalEventListener(phase = AFTER_COMMIT)` 异步通知解耦与 TTL + 死信队列（DLX）工单 SLA 超时告警，随后在里程碑 4 收尾并发测试、缓存压测对比与 Docker Compose 一键部署。
 
 ## 纯 Java 后端核心交付边界
 

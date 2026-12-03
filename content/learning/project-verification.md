@@ -2,7 +2,7 @@
   "title": "工单项目运行与验收",
   "description": "历次实测证据、事务回滚与权限验收记录，以及后续并发/压测验收标准。",
   "date": "2026-10-21T00:00:00+08:00",
-  "lastmod": "2026-12-02T00:00:00+08:00",
+  "lastmod": "2026-12-04T00:00:00+08:00",
   "weight": 190,
   "group": "project-docs",
   "draft": false
@@ -10,7 +10,7 @@
 
 [返回项目首页](/learning/project-docs/) · [需求](/learning/project-requirements/) · [设计](/learning/project-design/)
 
-核对日期：2026-12-02。本页按时间保留历次历史测试、学习者实测反馈与验收边界；第 10—21 节为前期快照，**最新 2026-11-25 至 12-02 认证授权、乐观锁四态闭环、审计日志回滚单测、动态分页、设备接口及里程碑 1（A2）全线通关核对见文末第 22—25 节**。
+核对日期：2026-12-04。本页按时间保留历次历史测试、学习者实测反馈与验收边界；第 10—21 节为前期快照，**最新 2026-11-25 至 12-04 认证授权、乐观锁四态闭环、审计日志回滚单测、里程碑 1（A2）与里程碑 2（M1 Redis + JWT）全线通关核对见文末第 22—26 节**。
 
 ## 1. 环境与构建
 
@@ -554,3 +554,16 @@ G待验：真实工具调用、歧义追问、无结果、无权、错误参数�
   - 建无外键隔离实验表 `ticket_bench` 灌入 20,000 条模拟工单，对 `WHERE reporter_id = 1 AND status = 'OPEN' ORDER BY id DESC LIMIT 10` 执行 `EXPLAIN` 对比：加索引前 `possible_keys=<null>, type=index, key=PRIMARY, filtered=1`；加联合索引 `(reporter_id, status, id)` 后变为 `type=ref, key=idx_bench_reporter_status_id, ref=const,const, filtered=100`；
   - 实验后删除 `ticket_bench`，并为真实 `ticket` 表正式建立 `idx_ticket_reporter_status_id`、`idx_ticket_assignee_status_id`、`idx_ticket_status_id` 3 条联合索引。
 - **下一步**：正式开启 **里程碑 2（M1 Redis 缓存与幂等）**。
+
+## 26. 2026-12-04 里程碑 2（M1 Redis 缓存、幂等与 JWT 无状态认证）全线通关验收
+
+- **Docker Redis 与 Cache-Aside 缓存（12-03 学习者实测）**：
+  - 安装 Docker Desktop（WSL 2 后端）并启动 `ops-redis`（`redis:7` 映射 `127.0.0.1:6379`，`redis-cli ping` 返回 `PONG`），接入 `spring-boot-starter-data-redis`；
+  - `DeviceQueryService.findEnabledDevices()` 落地 `device:enabled:list` 读缓存 + `300~360s` 随机 TTL（使用 Spring Boot 4 / Jackson 3 `tools.jackson.databind.ObjectMapper`），实测首次未命中回源、二次命中缓存及 `redis-cli get`/`ttl` 正常；
+  - `DatabaseTicketQueryService.findSummaryById()` 落地 `ticket:detail:{id}` 读缓存（`300~360s` 随机 TTL + `"NULL"` 60s 空值防穿透），`DatabaseTicketCommandService` 在 `assign`/`resolve`/`close` 成功后调用 `evictTicketCache` 删除详情缓存；控制台完整日志实测：5 号工单未命中→命中、`999999` 写空值→命中空值防穿透、6 号工单缓存→派单删缓存→回源读出最新 `IN_PROGRESS v1`。
+- **`X-Request-Id` 创建幂等防重（12-03 学习者实测）**：
+  - `DatabaseTicketController.create` 使用 `stringRedisTemplate.opsForValue().setIfAbsent("idemp:ticket:create:{userId}:{reqId}", "1", 60s)`（异常时删除释放 key），Apifox 携相同 `X-Request-Id` 连续提交两次分别返回 `201` 与 `409`。
+- **JWT 无状态登录与 Redis 登出黑名单（12-04 凌晨学习者实测）**：
+  - 引入 `jjwt-api` / `jjwt-impl` / `jjwt-gson`（`0.12.6`，避开 Jackson 2/3 冲突），手写 `JwtUtil`、`LoginRequest`、`AuthController`（`POST /api/v1/auth/login` 与 `logout` 按 Token 剩余有效期写入 `auth:jwt:blacklist:{jti}`）及 `JwtAuthenticationFilter`，`DemoSecurityConfig` 切换为 `SessionCreationPolicy.STATELESS` 并移除 HTTP Basic；
+  - Apifox + `redis-cli` 全链路实测全部符合预期：错密码登录 `401`、正确登录 `200` 签发 JWT、Bearer Token 访问 `/api/v1/tickets` 返回 `200` 且三角色隔离正常、`logout` 返回 `200` 且 Redis 写入黑名单 key、拿已登出的旧 Token 再次访问 `/api/v1/tickets` 被拦截返回 `401`。
+- **验证边界与下一步**：主线 46 项中已验收保持 6 项（`J01–J06`），跟练中增至 29 项（新增 `R01`/`R02`/`R03`）；缓存前后压测（`R04`）与老测试类构造器适配留待里程碑 4。下一步正式开启 **里程碑 3（M2 RabbitMQ 异步通知与延迟告警）**。

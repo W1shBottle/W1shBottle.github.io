@@ -1,43 +1,43 @@
 {
   "version": 1,
-  "source_sha256": "aca579d063ad6d0ecf076466d9543019d62bb252aa621a5fc7b9d64c92a32de0",
-  "updated": "2026-12-02",
+  "source_sha256": "4fcad2981349a6597bf5652a5393d0d9359a6bdd263f8ab2b6ed68bc74313661",
+  "updated": "2026-12-04",
   "project": "设备运维工单",
-  "stage": "纯 Java 后端里程碑冲刺：里程碑 1（A2 工程规范收口）已全线通关，正式进入里程碑 2（M1 Redis 缓存与幂等）",
-  "current_group": "redis",
+  "stage": "纯 Java 后端里程碑冲刺：里程碑 2（M1 Redis 缓存、幂等与 JWT 认证）已全线通关，正式进入里程碑 3（M2 RabbitMQ 异步与死信）",
+  "current_group": "rabbitmq",
   "focus_tasks": [
     {
-      "id": "R01",
-      "title": "Redis 基础数据结构与 Spring 接入",
+      "id": "M01",
+      "title": "RabbitMQ 核心模型与 Spring AMQP 接入",
       "status": "planned",
       "optional": false,
-      "description": "掌握 String/Hash/List/ZSet 与 TTL 过期策略；Docker 启动隔离 Redis 实例，通过 `Spring Data Redis` 完成读写、序列化与连接超时配置。"
+      "description": "理解 Producer/Exchange（Direct/Topic）/Queue/Binding/Consumer，通过 Docker 启动 RabbitMQ（含管理控制台）并接入 `spring-boot-starter-amqp` 跑通消息收发。"
     },
     {
-      "id": "R02",
-      "title": "设备与工单 Cache-Aside 缓存",
+      "id": "M02",
+      "title": "事务提交后异步通知解耦",
       "status": "planned",
       "optional": false,
-      "description": "查询设备与高频工单详情先查 Redis、未命中回源 MySQL 并回填缓存；落地空值缓存防穿透、随机 TTL 防雪崩、工单状态变更后删除缓存，能口述缓存与数据库一致性取舍及故障回落策略。"
+      "description": "工单创建、派单、解决、关闭通过 `@TransactionalEventListener(phase = AFTER_COMMIT)` 发布事件到 RabbitMQ，验证事务回滚时不误发消息；消费者异步写入站内通知/模拟告警，并预留标准事件格式供后续服务订阅。"
     },
     {
-      "id": "R03",
-      "title": "JWT 登录态、创建幂等防重与限流",
+      "id": "M03",
+      "title": "TTL 与死信队列（DLX）实现 SLA 超时告警",
       "status": "planned",
       "optional": false,
-      "description": "将 JWT 登录态/登出黑名单接入 Redis；利用 `SET key value NX EX` 拦截短时重复 `X-Request-Id` 报修请求（与 MySQL 唯一约束双保险），并为报修创建接口增加简易频控限流。"
+      "description": "新建工单发送带 TTL 的延迟消息，到期路由至死信交换机与死信队列；消费者回查工单状态，若仍为 `OPEN` 则写入超时升级日志并触发告警，已派单则直接 ACK 忽略。"
     }
   ],
-  "next": "正式开启里程碑 2（M1 Redis 缓存与幂等）：Docker 启动本机 Redis 并接入 spring-boot-starter-data-redis，依次落地 JWT + Redis 登录态、设备/工单 Cache-Aside 缓存与 X-Request-Id 防重幂等。",
-  "note": "/posts/ops-ticket-20261202/",
+  "next": "正式开启里程碑 3（M2 RabbitMQ 异步通知与延迟告警）：Docker 启动 RabbitMQ（含管理控制台）并接入 spring-boot-starter-amqp，依次落地 AFTER_COMMIT 异步通知与 TTL + 死信队列（DLX）SLA 超时告警。",
+  "note": "/posts/ops-ticket-20261204/",
   "stats": {
     "accepted": 6,
-    "practicing": 26,
-    "planned": 14,
+    "practicing": 29,
+    "planned": 11,
     "total": 46,
     "percent": 13,
     "accepted_width": 13.0435,
-    "practicing_width": 56.5217
+    "practicing_width": 63.0435
   },
   "groups": [
     {
@@ -256,28 +256,28 @@
           "title": "认证与登录态",
           "status": "practicing",
           "optional": false,
-          "description": "已完成 Spring Security + MySQL `app_user`（BCrypt）登录与自定义 `LoginUser` + `@AuthenticationPrincipal`（彻底移除 Controller 越层 `UserMapper` 与重复查库）；下一步在里程碑 2 升级为 JWT + Redis 登录态与登出黑名单。"
+          "description": "已完成 Spring Security + MySQL `app_user`（BCrypt）登录与自定义 `LoginUser` + `@AuthenticationPrincipal`，并在里程碑 2 升级为无状态 JWT（`jjwt-gson` + `JwtAuthenticationFilter` + `STATELESS`）与 Redis 登出黑名单（`auth:jwt:blacklist:{jti}`），Apifox 全链路实测 `200/401` 通过。"
         },
         {
           "id": "E03",
           "title": "角色与资源归属授权",
           "status": "practicing",
           "optional": false,
-          "description": "已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条详情、动态分页列表（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、三态流转权限实测，并零模板独立交付启用设备接口 `GET /api/v1/devices`（`200/401`）；下一步推进 Controller 瘦身与 `LoginUser`。"
+          "description": "已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条详情、动态分页列表（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、三态流转权限实测，并零模板独立交付启用设备接口 `GET /api/v1/devices`（`200/401`）。"
         },
         {
           "id": "E04",
           "title": "业务事务与审计日志",
           "status": "practicing",
           "optional": false,
-          "description": "已亲手建出 `ticket_action_log` 表，在 `assign`/`resolve`/`close` 上用 `@Transactional` 绑定状态更新与写日志（实测 5 号工单 3 条流水提交），并亲手在隔离 H2 写出外键失败回滚测试（4 项全绿）；下一步补 `note` 处理说明列与真实 MySQL 隔离测试库回滚验证。"
+          "description": "已亲手建出 `ticket_action_log` 表，在 `assign`/`resolve`/`close` 上用 `@Transactional` 绑定状态更新与写日志（实测 5 号工单 3 条流水提交），并亲手在隔离 H2 写出外键失败回滚测试（4 项全绿）；下一步补真实 MySQL 隔离测试库回滚验证。"
         },
         {
           "id": "E05",
           "title": "乐观锁、防重幂等与并发冲突",
           "status": "practicing",
           "optional": false,
-          "description": "已在 `assign`/`resolve`/`close` 三条状态操作上亲手接入并实测 `expectedVersion` 乐观锁（旧版本返回 `409`、成功递增版本）；下一步结合 `X-Request-Id` 与数据库唯一约束/Redis 实现创建幂等防重，并补真实多线程并发竞争测试。"
+          "description": "已在 `assign`/`resolve`/`close` 三条状态操作上亲手接入并实测 `expectedVersion` 乐观锁（旧版本返回 `409`、成功递增版本），并在创建工单落地 `X-Request-Id` + Redis `setIfAbsent` 防重幂等（`201/409` 实测通过）；下一步在里程碑 4 补真实多线程并发竞争测试。"
         },
         {
           "id": "E06",
@@ -337,40 +337,40 @@
         {
           "id": "R01",
           "title": "Redis 基础数据结构与 Spring 接入",
-          "status": "planned",
+          "status": "practicing",
           "optional": false,
-          "description": "掌握 String/Hash/List/ZSet 与 TTL 过期策略；Docker 启动隔离 Redis 实例，通过 `Spring Data Redis` 完成读写、序列化与连接超时配置。"
+          "description": "已使用 Docker 启动本机 `ops-redis`（`redis:7`）并通过 `redis-cli ping` 验证，在项目接入 `spring-boot-starter-data-redis` 与 `StringRedisTemplate`，完成 JSON 序列化、超时配置与 TTL 实测。"
         },
         {
           "id": "R02",
           "title": "设备与工单 Cache-Aside 缓存",
-          "status": "planned",
+          "status": "practicing",
           "optional": false,
-          "description": "查询设备与高频工单详情先查 Redis、未命中回源 MySQL 并回填缓存；落地空值缓存防穿透、随机 TTL 防雪崩、工单状态变更后删除缓存，能口述缓存与数据库一致性取舍及故障回落策略。"
+          "description": "已在 `DeviceQueryService` 与 `DatabaseTicketQueryService` 落地 `device:enabled:list` 和 `ticket:detail:{id}` 读缓存，配置 300–360s 随机 TTL 防雪崩、`\"NULL\"` 60s 空值缓存防穿透，并在 `assign`/`resolve`/`close` 成功后主动删除详情缓存（控制台与 `redis-cli` 全链路实测通过）。"
         },
         {
           "id": "R03",
           "title": "JWT 登录态、创建幂等防重与限流",
-          "status": "planned",
+          "status": "practicing",
           "optional": false,
-          "description": "将 JWT 登录态/登出黑名单接入 Redis；利用 `SET key value NX EX` 拦截短时重复 `X-Request-Id` 报修请求（与 MySQL 唯一约束双保险），并为报修创建接口增加简易频控限流。"
+          "description": "已落地 `JwtUtil` + `AuthController`（`/api/v1/auth/login` & `/logout`）+ `JwtAuthenticationFilter` + `STATELESS` 无状态认证与 Redis 登出黑名单（`auth:jwt:blacklist:{jti}` 按剩余寿命设 TTL，实测登出后旧 Token 返回 401）；已在 `POST /api/v1/tickets` 落地 `X-Request-Id` + `setIfAbsent` 60s 防重幂等（`201/409` 实测通过）；简易频控限流按需补充。"
         },
         {
           "id": "R04",
           "title": "分布式锁对比与缓存压测验证",
           "status": "planned",
           "optional": false,
-          "description": "结合派单/抢单场景理解 Redisson 分布式锁与数据库 `expectedVersion` 乐观锁的适用边界；使用 JMeter/Wrk 实测加 Redis 缓存前后的工单详情查询 QPS 与耗时对比并保留真实条件与数据。"
+          "description": "已对照梳理 Redisson 分布式锁与本项目数据库 `expectedVersion` 乐观锁的适用边界；JMeter/Wrk 缓存前后工单详情查询 QPS 与耗时对比压测留待里程碑 4 实测。"
         }
       ],
       "stats": {
         "accepted": 0,
-        "practicing": 0,
-        "planned": 4,
+        "practicing": 3,
+        "planned": 1,
         "total": 4,
         "percent": 0,
         "accepted_width": 0.0,
-        "practicing_width": 0.0
+        "practicing_width": 75.0
       }
     },
     {

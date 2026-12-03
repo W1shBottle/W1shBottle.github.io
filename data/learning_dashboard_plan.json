@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "current_group": "redis",
+  "current_group": "rabbitmq",
   "focus_tasks": [
-    "R01",
-    "R02",
-    "R03"
+    "M01",
+    "M02",
+    "M03"
   ],
   "optional_ids": [
     "P05",

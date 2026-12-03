@@ -2,7 +2,7 @@
   "title": "工单项目需求与开发计划",
   "description": "三角色四态业务闭环、工程规范与 Redis/RabbitMQ 演进计划（二期独立 Python Agent 后置）。",
   "date": "2026-10-21T00:00:00+08:00",
-  "lastmod": "2026-11-28T00:00:00+08:00",
+  "lastmod": "2026-12-04T00:00:00+08:00",
   "weight": 170,
   "group": "project-docs",
   "draft": false
@@ -10,7 +10,7 @@
 
 [返回项目首页](/learning/project-docs/) · [设计](/learning/project-design/) · [运行与验收](/learning/project-verification/)
 
-核对日期：2026-11-28。截至 2026-11-27，早期文件仓库与控制台演示代码已按确认清单清理并整理为标准 Spring Boot 8 子包；真实 MySQL 已跑通创建（自动绑定登录人）、派单（`assign`）、指定工程师解决（`resolve`）、原报障人验收关闭（`close`）四态闭环，落地 Spring Security + MySQL `app_user` 登录、`@PreAuthorize` 角色授权、单条/日志三角色归属隔离、`expectedVersion` 乐观锁（`409`）与 `ticket_action_log` 审计表 + `@Transactional` 回滚测试（4 项全绿）。2026-11-28 路线正式定稿为 **纯 Java 后端 4 周冲刺（A2 收口 → M1 Redis → M2 RabbitMQ → 并发测试与 Docker 部署）**，放弃 Spring AI，AI / Agent 能力留待二期以独立 Python 服务对接本项目。历史章节保留当时的学习快照。
+核对日期：2026-12-04。截至 2026-12-04，项目已**全线通关里程碑 1（A2 工程规范收口）与里程碑 2（M1 Redis 缓存、幂等与 JWT 无状态认证）**：真实 MySQL 跑通四态闭环、`LoginUser` + `@AuthenticationPrincipal`、`@Valid` + `Result<T>`、`RequestIdFilter` + MDC、OpenAPI 3、35.42MB Fat JAR、3 条联合索引 `EXPLAIN` 对比、设备/工单 Cache-Aside（防雪崩/防穿透/写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`）及 JWT 无状态登录 + Redis 登出黑名单均已实测通过；正式进入 **里程碑 3（M2 RabbitMQ 异步通知与死信告警）**。历史章节保留当时的学习快照。
 
 ## 1. 项目背景与目标用户
 

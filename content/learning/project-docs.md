@@ -2,7 +2,7 @@
   "title": "设备运维工单项目文档",
   "description": "纯 Java 后端（Spring Boot + MyBatis + MySQL + Redis + RabbitMQ）当前实现、接口与第 1–17 周统一进度。",
   "date": "2026-10-21T00:00:00+08:00",
-  "lastmod": "2026-12-02T00:00:00+08:00",
+  "lastmod": "2026-12-04T00:00:00+08:00",
   "weight": 160,
   "group": "project-docs",
   "draft": false
@@ -12,7 +12,7 @@
 
 围绕“设备报修 → 派单 → 处理 → 验收”持续演进的 **纯 Java 后端实战项目**（Spring Boot + MyBatis + MySQL，规划接入 Redis 与 RabbitMQ）。项目已完成从早期内存/文件控制台原型向真实数据库 Web 后端的完整切换，并清理旧文件仓库与控制台演示代码，按标准 Spring Boot 8 子包组织。
 
-文档核对日期：2026-12-02。**里程碑 1（A2 工程规范收口）已全线通关**：真实 MySQL 跑通四态闭环、`LoginUser` + `@AuthenticationPrincipal` 去掉 Controller 越层查库、`@Valid` 参数校验、全站统一返回体 `Result<T>`、`RequestIdFilter` + SLF4J MDC `requestId` 链路追踪、SpringDoc OpenAPI 3 在线文档（OAS 3.1，8 接口）、`spring-boot-maven-plugin` 35.42MB 可执行 Fat JAR 与内嵌 Tomcat 参数、`TicketMapper.xml` 动态筛选分页（`PageResult<T>`）、`GET /api/v1/devices` 启用设备查询、`ticket` 表 3 条高频联合索引（2 万行隔离表 `EXPLAIN` 实测通过）、`expectedVersion` 乐观锁（`409`）及 `ticket_action_log` + `@Transactional` H2 外键回滚测试（4 项全绿）。接下来正式进入 **里程碑 2（M1 Redis 缓存与幂等）** → **里程碑 3（M2 RabbitMQ）** → **里程碑 4（并发测试与 Docker 部署）**。
+文档核对日期：2026-12-04。**里程碑 1（A2 工程规范收口）与里程碑 2（M1 Redis 缓存、幂等与无状态认证）均已全线通关**：在真实 MySQL 四态闭环、`LoginUser` + `@AuthenticationPrincipal`、`@Valid`、`Result<T>`、`RequestIdFilter` + SLF4J MDC、OpenAPI 3（OAS 3.1）、35.42MB Fat JAR、Tomcat 参数、`TicketMapper.xml` 动态分页、`ticket` 表 3 条联合索引（2 万行 `EXPLAIN` 对比）与 H2 外键回滚测试（4 项全绿）基础上，已全面落地 **Docker Redis（`redis:7`）+ Spring Data Redis**：设备列表与工单详情 Cache-Aside（随机 TTL 防雪崩、`"NULL"` 60s 空值防穿透、`assign`/`resolve`/`close` 写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`），以及 **JWT 无状态登录 + `JwtAuthenticationFilter` + Redis 登出黑名单**（已彻底移除 HTTP Basic）。接下来正式进入 **里程碑 3（M2 RabbitMQ 异步通知与死信延迟告警）** → **里程碑 4（并发测试、缓存压测与 Docker Compose 部署）**。
 
 ## 项目文档
 
@@ -38,17 +38,19 @@
 - `dto/`：`CreateDatabaseTicketRequest`、`AssignTicketRequest`、`ResolveTicketRequest`、`CloseTicketRequest`、`TicketInsert`、`TicketSummary`、`TicketActionLogItem`、`AppUser`、`ErrorResponse`。
 - `exception/`：`GlobalExceptionHandler` 统一处理不可读请求体（400）、参数类型不匹配（400）、`ResponseStatusException`（保留原状态码）及数据库约束冲突（400）。
 
-## 当前已接通的 HTTP 接口（截至 2026-12-01）
+## 当前已接通的 HTTP 接口（截至 2026-12-04）
 
 | 请求 | 权限与核心行为 | 实测证据 |
 | --- | --- | --- |
-| `GET /api/v1/devices` | `ADMIN` / `REPORTER` / `ENGINEER`；返回 `enabled = 1` 的可报修启用设备列表（`ORDER BY id ASC`） | `reporter_a` 200（仅 2 号空调、3 号打印机，排除停用 1 号投影仪），未登录 401 |
-| `POST /api/v1/tickets` | `REPORTER` / `ADMIN`；从 `Authentication` 自动取 `reporterId`，MyBatis INSERT + `@Options` 回填自增主键并返回 201 | `engineer_a` 403、`reporter_a` 201 自动绑 `reporterId=1`、`reporter_b` 查该单 403 |
-| `GET /api/v1/tickets` | `ADMIN` / `REPORTER` / `ENGINEER`；`TicketMapper.xml` 动态 SQL 支持 `status`/`keyword`/`page`/`size` 组合筛选与 `PageResult<T>` 分页，强制三角色 SQL `WHERE` 隔离并按 `id DESC` 排序 | `page=1&size=2` 返回最新 2 条（`total=5`、`totalPages=3`），组合筛选与角色隔离正常，`page=0`/`size=101`/`status=INVALID` 均 400 |
-| `GET /api/v1/tickets/{id}` | `ADMIN` / `REPORTER` / `ENGINEER`；返回 `TicketSummary`（含 `version`、`reporterId`、`assigneeId`），三角色归属隔离 | `admin_a` 200、`reporter_b` 200、`reporter_a` 越权 403、`engineer_a` 自己 200 / 他人 403、未知 404 |
-| `POST /api/v1/tickets/{id}/assign` | `ADMIN`；校验 `OPEN`、目标启用工程师与 `expectedVersion`，成功转为 `IN_PROGRESS`、版本 +1 并同事务写 `ASSIGN` 日志 | 4 号/5 号工单实测 400/403/404/409/200，错版本不写假日志 |
-| `POST /api/v1/tickets/{id}/resolve` | `ENGINEER`；校验当前登录工程师为工单指派人、`IN_PROGRESS` 与 `expectedVersion`，成功转为 `RESOLVED`、版本 +1 并写 `RESOLVE` 日志 | `admin_a` 403、非指派单 403、旧版本 409、正确版本 200 |
-| `POST /api/v1/tickets/{id}/close` | `REPORTER`；校验当前登录人为原报障人、`RESOLVED` 与 `expectedVersion`，成功转为 `CLOSED`、版本 +1 并写 `CLOSE` 日志 | 他人越权 403、旧版本 409、正确版本 200（真实 MySQL 跑通四态闭环） |
+| `POST /api/v1/auth/login` | 公开；`@Valid LoginRequest` 校验 `app_user` BCrypt 密码，成功签发含 `jti`/`userId`/`role` 的 JWT | 错密码 401（`"用户名或密码错误"`），正确密码 200 返回 Bearer Token |
+| `POST /api/v1/auth/logout` | 已认证；解析 Bearer Token 取出 `jti` 与剩余有效期，写入 Redis 黑名单 `auth:jwt:blacklist:{jti}` | 登出 200，`redis-cli` 可见黑名单 key；旧 Token 复访业务接口返回 401 |
+| `GET /api/v1/devices` | `ADMIN` / `REPORTER` / `ENGINEER`；查询 `enabled = 1` 的启用设备列表，接入 Redis Cache-Aside（`device:enabled:list`，300–360s 随机 TTL） | `reporter_a` 200（仅 2 号空调、3 号打印机），首次回源写入、二次命中缓存，未登录 401 |
+| `POST /api/v1/tickets` | `REPORTER` / `ADMIN`；从 `LoginUser` 自动取 `reporterId`，结合 `X-Request-Id` + Redis `setIfAbsent`（60s）实现创建幂等防重 | `engineer_a` 403、`reporter_a` 201 自动绑 `reporterId=1`、同 `X-Request-Id` 重复提交返回 409 |
+| `GET /api/v1/tickets` | `ADMIN` / `REPORTER` / `ENGINEER`；`TicketMapper.xml` 动态 SQL 支持 `status`/`keyword`/`page`/`size` 组合筛选与 `PageResult<T>` 分页，强制三角色 SQL `WHERE` 隔离并按 `id DESC` 排序 | Bearer Token 访问 200 且三角色隔离正常，`page=1&size=2` 返回最新 2 条（`total=5`、`totalPages=3`），`page=0`/`size=101`/`status=INVALID` 均 400 |
+| `GET /api/v1/tickets/{id}` | `ADMIN` / `REPORTER` / `ENGINEER`；接入 Redis Cache-Aside（`ticket:detail:{id}`，300–360s 随机 TTL + 60s `"NULL"` 空值防穿透），三角色归属隔离 | 5 号工单回源→命中、`999999` 命中 60s 空值防穿透、`admin_a`/`reporter_b` 200、越权 403、未知 404 |
+| `POST /api/v1/tickets/{id}/assign` | `ADMIN`；校验 `OPEN`、目标启用工程师与 `expectedVersion`，成功转为 `IN_PROGRESS`、版本 +1、同事务写 `ASSIGN` 日志并删除详情缓存 | 6 号工单派单后自动删缓存并回源读出 `IN_PROGRESS v1`，4/5 号单实测 400/403/404/409/200 |
+| `POST /api/v1/tickets/{id}/resolve` | `ENGINEER`；校验当前登录工程师为工单指派人、`IN_PROGRESS` 与 `expectedVersion`，成功转为 `RESOLVED`、版本 +1、写 `RESOLVE` 日志并删除详情缓存 | `admin_a` 403、非指派单 403、旧版本 409、正确版本 200 |
+| `POST /api/v1/tickets/{id}/close` | `REPORTER`；校验当前登录人为原报障人、`RESOLVED` 与 `expectedVersion`，成功转为 `CLOSED`、版本 +1、写 `CLOSE` 日志并删除详情缓存 | 他人越权 403、旧版本 409、正确版本 200（真实 MySQL 跑通四态闭环） |
 | `GET /api/v1/tickets/{id}/logs` | `ADMIN` / `REPORTER` / `ENGINEER`；三角色归属隔离返回按时间排序的审计流水 | `admin_a` 200、指派工程师 200、非本人报障人 403、非指派工程师 403 |
 
 > 注：早期无权限调试读接口（`/title`、`/{id}/domain`、`/api/db/domain/tickets`）已于 2026-11-28 清理下线。
@@ -100,8 +102,8 @@ JavaProject/
 
 ## 已知限制（当前待收口项）
 
-- 认证目前为 HTTP Basic + 临时关闭 CSRF，下一步在里程碑 2 升级为 Spring Security + JWT + Redis 登录态与登出黑名单。
-- Redis 缓存（Cache-Aside 防穿透/雪崩/删缓存）、创建 `X-Request-Id` 防重幂等、RabbitMQ `AFTER_COMMIT` 异步通知与 TTL+DLX 超时告警、真实 MySQL 多线程并发派单测试及 Docker Compose 一键编排按里程碑 2–4 全速落地。
+- 早期 `DatabaseTicketTransactionTest` 与 `DatabaseTicketHttpTest` 仍待适配 `DatabaseTicketCommandService` 注入 `StringRedisTemplate` 后的构造器与 `/api/v1` JWT 路径，将于里程碑 4 统一重构并补齐真实 MySQL 多线程并发派单测试。
+- RabbitMQ `AFTER_COMMIT` 异步通知与 TTL+DLX 超时告警（里程碑 3）、缓存前后压测对比（`R04`）及 Docker Compose 一键编排（里程碑 4）按计划全速落地。
 
 ## 学习进度与下一步（2026-11-28 更新）
 
@@ -116,4 +118,4 @@ JavaProject/
 | 并发测试、部署与压测交付 | 第 17 周 | 真实 MySQL 隔离回滚与多线程并发派单测试、Docker Compose 一键编排与 Linux 排错、缓存前后压测对比、《架构与接口设计文档》（含微服务演进方案） | 多线程并发派单仅 1 次成功其余 409、一键拉起全套服务与真实压测记录 |
 | 二期独立 Python Agent（后置 O02–O04） | 二期按需 | 另起独立 `ops-agent-py`（FastAPI + LangGraph），复用本项目 OpenAPI / JWT / 乐观锁 / Redis / RabbitMQ | 不阻挡纯 Java 后端交付，二期完成后形成双栈能力 |
 
-**下一项亲手任务（正式开启里程碑 2：M1 Redis 缓存与幂等）**：Docker 启动本机 Redis 实例，接入 `spring-boot-starter-data-redis` 跑通读写与 TTL，随后依次落地 JWT + Redis 登录态与登出黑名单、设备/工单 Cache-Aside 缓存及 `X-Request-Id` 防重幂等。
+**下一项亲手任务（正式开启里程碑 3：M2 RabbitMQ 异步与死信）**：Docker 启动带管理控制台的 RabbitMQ 实例，接入 `spring-boot-starter-amqp` 跑通收发，随后依次落地 `@TransactionalEventListener(phase = AFTER_COMMIT)` 异步通知解耦与 TTL + 死信队列（DLX）SLA 超时告警。
