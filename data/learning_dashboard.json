@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source_sha256": "c9f3ffb7ba23e913c315c154deae42f77c2ea6b29c15091d6225b85f6a5adec9",
+  "source_sha256": "026e8cc1a88fd80371082ddbd130a619873aa943b6bb7daecc0e44344ca85ee0",
   "updated": "2026-12-04",
   "project": "设备运维工单",
   "stage": "纯 Java 后端 4 大里程碑（A1/A2/M1 Redis/M2 RabbitMQ/并发压测与 Docker Compose）已全线通关收官，转入算法、八股与实习投递冲刺",
@@ -277,7 +277,7 @@
           "title": "乐观锁、防重幂等与并发冲突",
           "status": "practicing",
           "optional": false,
-          "description": "已在 `assign`/`resolve`/`close` 三条状态操作上亲手接入并实测 `expectedVersion` 乐观锁（旧版本返回 `409`、成功递增版本），并在创建工单落地 `X-Request-Id` + Redis `setIfAbsent` 防重幂等（`201/409` 实测通过）；下一步在里程碑 4 补真实多线程并发竞争测试。"
+          "description": "已在 `assign`/`resolve`/`close` 三条状态操作上亲手接入并实测 `expectedVersion` 乐观锁（旧版本返回 `409`、成功递增版本），并在创建工单落地 `X-Request-Id` + Redis `setIfAbsent` 防重幂等（`201/409` 实测通过）；50 线程并发派单乐观锁竞争已在 `E06` 实测验证（1 成功 49 冲突）。"
         },
         {
           "id": "E06",
@@ -305,7 +305,7 @@
           "title": "OpenAPI 接口文档与技术交付文档",
           "status": "practicing",
           "optional": false,
-          "description": "已引入适配 Boot 4 的 `springdoc-openapi-starter-webmvc-ui 3.1.1` 并放行白名单，浏览器打开 Swagger UI 自动呈现全部 8 个在线接口（OAS 3.1）；《系统架构与接口设计文档》留待里程碑 4 完善。"
+          "description": "已引入适配 Boot 4 的 `springdoc-openapi-starter-webmvc-ui 3.1.1` 并放行白名单，浏览器打开 Swagger UI 自动呈现全部 10 个在线接口（OAS 3.1）；项目 README 与需求/设计/验收文档已同步整理为可对外展示版本。"
         },
         {
           "id": "E10",

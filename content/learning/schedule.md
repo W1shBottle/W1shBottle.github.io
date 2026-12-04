@@ -8,9 +8,9 @@
   "lastmod": "2026-12-04T00:00:00+08:00"
 }
 
-更新于 2026-11-28。全站统一采用 **第 1–17 周** 单一周号体系（不再区分新旧周号），每天约 3 小时，按可验收的最小任务推进。
+更新于 2026-12-04。全站统一采用 **第 1–17 周** 单一阶段编号体系作为材料索引（不再区分新旧周号）；**执行节奏已改为纯里程碑驱动，不再固定每日小时数或按周卡死日程**，按可验收的最小任务推进。
 
-**唯一主线：起步（J01–J10）→ A1（数据库与 HTTP 业务闭环 S/W）→ A2（工程规范与交付 E01–E10）→ M1（Redis 缓存与幂等 R01–R04）→ M2（RabbitMQ 异步解耦与死信 M01–M04）→ 贯穿基础与面试（P01–P07，P05 按需）。**
+**唯一主线：起步（J01–J10）→ A1（数据库与 HTTP 业务闭环 S/W）→ A2（工程规范与交付 E01–E10）→ M1（Redis 缓存与幂等 R01–R04）→ M2（RabbitMQ 异步解耦与死信 M01–M04）→ 求职冲刺与表达（P01–P07，P05 按需）。**
 
 ## 定稿边界与架构取舍（2026-11-28）
 
@@ -23,18 +23,19 @@
 - **4 大里程碑（A1 / A2 / M1 Redis / M2 RabbitMQ / 并发测试与 Docker Compose 交付）已全线通关**：截至 2026-12-04，已全面完成并实测 Redis Cache-Aside（随机 TTL + 60s 空值 + 写后删缓存）、`X-Request-Id` SETNX 幂等、JWT 无状态认证 + Redis 黑名单、RabbitMQ `AFTER_COMMIT` 异步通知 + TTL/DLX 15 秒未派单 SLA 超时告警 + 手动 ACK + Redis `messageId` 消费幂等、50 线程并发派单乐观锁测试（`DatabaseTicketTransactionTest` 5/5 绿）、20 并发×1000 次缓存对比压测（`2246.8` vs `2143.8 req/s`）及 `Dockerfile` + `docker-compose.yml` 四容器一键编排（`8081` 端口 10 接口 Swagger 与 `down` 清理通过）；**正式转入算法、八股与实习投递冲刺**。
 - **验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固增至 **35 项**（新增 `R01–R04`/`M01–M04`/`E06`），待学 **5 项**（另设 5 项按需/后置不计入分母）。
 
-## 统一周次总览（第 1–17 周）
+## 统一阶段与求职冲刺总览（第 1–17 周已收官 → 求职冲刺）
 
-| 周次 | 阶段 | 核心内容与亲手交付 | 当前状态 / 达标证据 |
+| 阶段索引 | 阶段 | 核心内容与亲手交付 | 当前状态 / 达标证据 |
 | --- | --- | --- | --- |
-| **第 1–6 周** | **起步 + A0**（J / S / W01） | Java 对象封装、集合/异常、Maven、MySQL 表约束、JOIN/统计/事务与 JDBC 练习（见[第 1 至 6 周](/learning/java-sql/)） | **已走完主体**（J01–J06 已验收，其余沿途巩固） |
-| **第 7–13 周** | **A1 + A2 前半**（W / E01–E05） | Spring Boot Web、MyBatis 映射、四态闭环、Spring Security 数据库登录、三角色归属隔离、乐观锁与操作日志事务（见[第 7 至 13 周](/learning/web-security/)） | **已跑通主流程**（真实 MySQL 四态闭环 + H2 外键回滚 4 项全绿） |
-| **第 14 周（当前）** | **A2 工程规范收口**（E01/E03/E07/E08/E09 + S06） | 收口 `/api/v1/tickets` 列表三角色隔离动态分页与 `/api/v1/devices`；补高频联合索引并造数跑 `EXPLAIN`；`@Valid` + `LoginUser` + `Result<T>` 瘦身 Controller；接入 OpenAPI 3 / Knife4j、SLF4J + MDC、Fat JAR 与 Tomcat 参数 | 多角色列表权限与动态分页实测、`EXPLAIN` 记录、在线接口文档可调用、`java -jar` 正常启动并见 `requestId` 日志 |
-| **第 15 周** | **M1 Redis 缓存与幂等**（R01–R04 + E02/E05） | Docker 启动 Redis + Spring Data Redis；认证升级为 JWT + Redis；设备/工单 Cache-Aside 缓存（空值防穿透、随机 TTL 防雪崩、更新删缓存）；`X-Request-Id` 防重幂等与限流；对比 Redisson 分布式锁与乐观锁 | 实测缓存命中/回源/删缓存/防穿透、重复提交幂等拦截、JWT 登出黑名单生效 |
-| **第 16 周** | **M2 RabbitMQ 异步与死信**（M01–M04） | Docker 启动 RabbitMQ + Spring AMQP；`@TransactionalEventListener(phase = AFTER_COMMIT)` 异步通知解耦；TTL + 死信队列（DLX）工单超时未派单自动升级告警；Publisher Confirm + 手动 ACK + `messageId` 消费幂等 | 实测事务回滚不误发、超时工单自动写入升级日志、已派单忽略、重复消息幂等去重 |
-| **第 17 周** | **并发测试、部署与压测交付**（E06/E08/E09/E10/P07） | 真实 MySQL 隔离回滚与多线程并发派单测试；Docker Compose 一键编排与 Linux/备份恢复排错；JMeter/Wrk 缓存前后查询压测；完善《架构与接口设计文档》（含微服务演进设计 `O01`）与 5–8 分钟模拟面试 | 并发派单仅 1 次成功其余 409、一键编排与真实压测记录、可脱稿讲解项目架构与排错案例 |
+| **第 1–6 周** | **起步 + A0**（J / S / W01） | Java 对象封装、集合/异常、Maven、MySQL 表约束、JOIN/统计/事务与 JDBC 练习（见[第 1 至 6 周](/learning/java-sql/)） | **✅ 已走完主体**（J01–J06 已验收，其余沿途巩固） |
+| **第 7–13 周** | **A1 + A2 前半**（W / E01–E05） | Spring Boot Web、MyBatis 映射、四态闭环、Spring Security 数据库登录、三角色归属隔离、乐观锁与操作日志事务（见[第 7 至 13 周](/learning/web-security/)） | **✅ 已通关**（真实 MySQL 四态闭环 + H2 外键回滚测试全绿） |
+| **第 14 周** | **A2 工程规范收口**（E01/E03/E07/E08/E09 + S06） | `/api/v1/tickets` 动态条件分页与 `/api/v1/devices`；3 条联合索引 2 万行 `EXPLAIN` 实测；`LoginUser` + `@Valid` + `Result<T>`；OpenAPI 3（10 接口）、SLF4J + MDC、35.42 MB Fat JAR 与 Tomcat 参数 | **✅ 已通关**（Apifox 多角色实测、`EXPLAIN` `filtered 1→100`、Swagger 可调） |
+| **第 15 周** | **M1 Redis 缓存与幂等**（R01–R04 + E02/E05） | Docker Redis 7 + `StringRedisTemplate`；无状态 JWT + Redis 登出黑名单；设备/工单 Cache-Aside（随机 TTL 防雪崩、60s 空值防穿透、写后删缓存）；`X-Request-Id` SETNX 幂等与缓存压测对比 | **✅ 已通关**（缓存命中/删缓存/防穿透/JWT 登出 401/幂等 409 实测通过） |
+| **第 16 周** | **M2 RabbitMQ 异步与死信**（M01–M04） | Docker RabbitMQ 3 + Spring AMQP；`@TransactionalEventListener(AFTER_COMMIT)` 异步通知解耦；15s TTL + DLX 死信工单 SLA 超时告警；Confirm/Return + 手动 `basicAck` + Redis `messageId` 消费幂等 | **✅ 已通关**（409 不误发、超时告警/及时派单检查与消费幂等实测通过） |
+| **第 17 周** | **并发测试与容器化交付**（E06/E08/E09） | 50 线程 `CountDownLatch` 并发派单乐观锁测试（5/5 绿，1 成功 49 冲突）、20 并发×1,000 次缓存对比压测、`Dockerfile` + `docker-compose.yml` 四容器一键健康编排与本地 Git 清理提交 | **✅ 已通关**（纯 Java 后端 4 大项目里程碑于 12 月 4 日提前全线收官） |
+| **当前阶段（里程碑驱动）** | **求职冲刺与面试表达**（P01–P04 / P07 / E10） | 项目开源整理与 10 道深度防追问、`E10` Git 冲突实操；独立八股线打穿 MySQL / Spring / Redis / MQ / JUC / JVM / 计网核心；力扣 Hot 100 高频 40 题 Java 盲敲 + ACM 模式；1 页纸简历、模拟面试与杭州日常实习投递 | **🔥 当前全速推进**（取消固定每日小时数，有空就推下一格） |
 
-> **全程并行（贯穿 P01–P07）**：每天 1–2 道力扣 Hot 100（兼练 ACM 输入输出模式）+ 结合项目持续整理 MySQL / Redis / RabbitMQ / JUC / JVM / Tomcat 核心笔记。
+> **求职冲刺并行重点（P01–P07）**：项目开发已收官，全部精力集中到力扣 Hot 100 高频盲敲、MySQL/Spring/Redis/RabbitMQ/JUC/JVM/计网核心八股口述复盘，以及 5–8 分钟脱稿项目表达与真实面试迭代。
 
 ## 按阶段看网课与做练习
 

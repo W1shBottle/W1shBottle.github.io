@@ -8,7 +8,7 @@
   "lastmod": "2026-12-04T00:00:00+08:00"
 }
 
-更新：2026-11-28（方案与周号统一：全站统一使用第 1–17 周编号，将 **Redis（R01–R04）** 与 **RabbitMQ（M01–M04）** 纳入第 15–16 周主线，放弃 Spring AI，不再在 Java 侧编写大模型调用与离线评测；AI / Agent 方向留待二期以独立 Python 服务对接本项目，与微服务拆分概念一并列为后置扩展 `O01–O04`）。此前 11-25 草案中的 Java 侧 AI 条目（`B01–B09`、`C01–C04`、`D01–D02`）已移入历史归档，不再计入当前活跃看板分母。主线必修由 51 项调整为 **46 项**（另设 5 项按需/后置），原有 **6 项已验收（`J01–J06`）** 与 **22 项跟练中** 均保持不变，待学 18 项。
+更新：2026-12-04（**纯 Java 后端 4 大里程碑已全线收官，正式切换为里程碑驱动的求职冲刺阶段**）。主线必修保持 **46 项**（另设 5 项按需/后置不计入分母）：已正式验收 **6 项（`J01–J06`）**，跟练实操 **35 项**，待学 **5 项（`E10`、`P02`、`P03`、`P04`、`P07`）**；二期独立 Python Agent 与微服务拆分概念列为后置扩展（`O01–O04`）。此前 11-25 草案中的 Java 侧 AI 条目已归档，不再计入当前活跃看板分母。
 
 ## 怎样看这份清单
 
@@ -24,15 +24,16 @@
 | 所处位置 | 技术/工具 | 学到什么程度 | 当前状态 |
 | --- | --- | --- | --- |
 | 已有基础 | Java 21、IDEA | 对象/接口/集合/异常/IO，能调试自己的业务 | 已练习，具体证据见 J 项 |
-| 已有工具 | Git、Maven、JUnit Jupiter | 管理变更、依赖、构建和有意义的测试 | 已练习；已清理早期文件版演示，保留 `TicketTest` 与数据库事务/HTTP 测试 |
-| A1 | MySQL、SQL、JDBC → MyBatis | 四表关系、Mapper 映射、条件更新与四态闭环、联合索引 `EXPLAIN` | 真实 MySQL 已跑通创建/派单/解决/验收关闭四态闭环与标准 8 子包分层 |
-| A1 | HTTP/JSON、Spring Boot、Spring MVC、依赖注入 | 从请求到数据库的完整分层调用链 | 数据库查询/创建/派单/解决/关闭/日志接口均已接通；列表隔离与接口收口进行中 |
-| A2（当前） | Bean Validation、统一响应、Spring Security、OpenAPI | `@Valid` 参数合法、`Result<T>`、MySQL 登录认证、三角色资源归属、Swagger/Knife4j 文档 | 已实测 MySQL `app_user` 登录、`@PreAuthorize`、单条/日志三角色归属与创建自动绑登录人；列表分页、Controller 瘦身与 OpenAPI 文档收尾中 |
-| A2（当前） | Spring 事务、`expectedVersion` 乐观锁、审计日志、SLF4J | 状态变更与 `ticket_action_log` 同事务、版本冲突 409、MDC `requestId` 链路日志 | 已实测三动作乐观锁 `409`、流水提交与 H2 外键失败回滚（4 项全绿）；SLF4J 与真实 MySQL 并发/回滚测试待补 |
-| A2 | Tomcat、Fat JAR、Docker Compose、Linux 基础 | `spring-boot-maven-plugin`、内嵌 Tomcat 线程参数、一键编排与 Linux 排错 | 待学；补齐 Web 服务器与部署基础 |
-| M1 | Redis（Spring Data Redis） | Cache-Aside（防穿透/雪崩/一致性）、JWT 登录态与黑名单、`X-Request-Id` 防重幂等、分布式锁对比 | 待学；第 15 周核心实战 |
-| M2 | RabbitMQ（Spring AMQP） | `AFTER_COMMIT` 异步通知解耦、TTL + 死信队列（DLX）超时告警、Confirm + 手动 ACK + 消费幂等 | 待学；第 16 周核心实战 |
-| 二期（后置） | 微服务概念 + Python（FastAPI + LangGraph）Agent | 架构拆分设计；独立 Python Agent 服务直接复用本项目 OpenAPI / JWT / Redis / RabbitMQ | 后置扩展，不阻挡当前纯 Java 主线 |
+| 已有工具 | Git、Maven、JUnit Jupiter | 管理变更、依赖、构建和有意义的测试 | 已完成项目清理提交（`TicketTest` 6 项 + `DatabaseTicketTransactionTest` 5 项全绿），待补 `E10` 分支冲突实操 |
+| A1 | MySQL、SQL、JDBC → MyBatis | 四表关系、Mapper 映射、XML 动态分页、四态闭环、3 条联合索引 2 万行 `EXPLAIN` | ✅ 已通关（真实 MySQL 跑通全链路与索引实测） |
+| A1 | HTTP/JSON、Spring Boot、Spring MVC、依赖注入 | 从请求到数据库的完整标准 8 子包分层调用链 | ✅ 已通关（10 个 `/api/v1` REST 接口全实测） |
+| A2 | Bean Validation、统一响应、Spring Security + JWT、OpenAPI | `@Valid`、`Result<T>`、`LoginUser`、无状态 JWT + Redis 黑名单、三角色归属隔离、OpenAPI 3（10 接口） | ✅ 已通关（全链路多角色 `200/400/401/403/404/409` 实测） |
+| A2 | Spring 事务、`expectedVersion` 乐观锁、审计日志、SLF4J | 状态变更与 `ticket_action_log` 同事务、50 线程并发乐观锁测试、MDC `requestId` 链路日志 | ✅ 已通关（外键回滚与 50 线程并发派单 5/5 全绿） |
+| A2 | Tomcat、Fat JAR、Docker Compose、Linux 基础 | 35.42 MB 可执行 Fat JAR、内嵌 Tomcat 线程参数、`Dockerfile` + `docker-compose.yml` 四容器一键编排 | ✅ 已通关（四容器健康启动、`8081` 端口 Swagger 实测通过） |
+| M1 | Redis（Spring Data Redis） | Cache-Aside（防穿透/雪崩/写后删缓存）、JWT 登出黑名单、`X-Request-Id` 防重幂等、20 并发压测对比 | ✅ 已通关（`2246.8` vs `2143.8 req/s` 实测并归因） |
+| M2 | RabbitMQ（Spring AMQP） | `AFTER_COMMIT` 异步通知解耦、15s TTL + DLX 超时告警、Confirm + 手动 `basicAck` + Redis `messageId` 消费幂等 | ✅ 已通关（409 不误发、超时告警与消费幂等实测通过） |
+| 当前冲刺 | 算法、核心八股与求职表达（P01–P04 / P07） | 力扣 Hot 100 高频 40 题盲敲、MySQL/Spring/Redis/MQ/JUC/JVM/计网核心八股、项目深度防追问与简历模拟面 | 🔥 当前全速推进 |
+| 二期（后置） | 微服务概念 + Python（FastAPI + LangGraph）Agent | 架构拆分设计；独立 Python Agent 服务直接复用本项目 OpenAPI / JWT / Redis / RabbitMQ | 后置扩展，不阻挡当前纯 Java 求职冲刺 |
 
 ## J：已有 Java 与工具基础
 
@@ -81,11 +82,11 @@ J07—J10作为沿途巩固项，不要求全部重新验收后才继续当前We
 - [ ] **E02【已跟练，继续验收】认证与登录态**：已完成 Spring Security + MySQL `app_user`（BCrypt）登录与自定义 `LoginUser` + `@AuthenticationPrincipal`，并在里程碑 2 升级为无状态 JWT（`jjwt-gson` + `JwtAuthenticationFilter` + `STATELESS`）与 Redis 登出黑名单（`auth:jwt:blacklist:{jti}`），Apifox 全链路实测 `200/401` 通过。
 - [ ] **E03【已跟练，继续验收】角色与资源归属授权**：已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条详情、动态分页列表（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、三态流转权限实测，并零模板独立交付启用设备接口 `GET /api/v1/devices`（`200/401`）。
 - [ ] **E04【已跟练，继续验收】业务事务与审计日志**：已亲手建出 `ticket_action_log` 表，在 `assign`/`resolve`/`close` 上用 `@Transactional` 绑定状态更新与写日志（实测 5 号工单 3 条流水提交），并亲手在隔离 H2 写出外键失败回滚测试（4 项全绿）；下一步补真实 MySQL 隔离测试库回滚验证。
-- [ ] **E05【已跟练，继续验收】乐观锁、防重幂等与并发冲突**：已在 `assign`/`resolve`/`close` 三条状态操作上亲手接入并实测 `expectedVersion` 乐观锁（旧版本返回 `409`、成功递增版本），并在创建工单落地 `X-Request-Id` + Redis `setIfAbsent` 防重幂等（`201/409` 实测通过）；下一步在里程碑 4 补真实多线程并发竞争测试。
+- [ ] **E05【已跟练，继续验收】乐观锁、防重幂等与并发冲突**：已在 `assign`/`resolve`/`close` 三条状态操作上亲手接入并实测 `expectedVersion` 乐观锁（旧版本返回 `409`、成功递增版本），并在创建工单落地 `X-Request-Id` + Redis `setIfAbsent` 防重幂等（`201/409` 实测通过）；50 线程并发派单乐观锁竞争已在 `E06` 实测验证（1 成功 49 冲突）。
 - [ ] **E06【已跟练，继续验收】集成测试与并发测试**：保留现有 `TicketTest`（6 项全绿），修复 `DatabaseTicketTransactionTest` 并新增 50 线程 `CountDownLatch` + `AtomicInteger` 并发派单乐观锁测试（5 项全绿，严格验证 1 次成功、49 次版本冲突、`version=1`、`logCount=1`）；独立真实 MySQL 回归测试库按需补齐。
 - [ ] **E07【已跟练，继续验收】SLF4J 规范日志与排错**：已编写 `RequestIdFilter`（`OncePerRequestFilter` + `MDC.put/remove` 防线程池串台）、配置控制台 `[req=%X{requestId:-none}]`、在 `Result<T>` 自动回填 `MDC.get("requestId")` 并在 Service/ExceptionHandler 落地 SLF4J 日志，实测响应 JSON/响应头/控制台三处 `requestId` 一致。
 - [ ] **E08【已跟练，继续验收】Tomcat、Fat JAR 与 Docker/Linux 部署**：已用 `spring-boot-maven-plugin` 产出可执行 Fat JAR 并配置内嵌 Tomcat 线程参数；已编写 `Dockerfile` 与 `docker-compose.yml`（一键编排 MySQL 8.4 自动初始化表 + Redis 7 + RabbitMQ 3 + Java 应用，全配 `healthcheck` 与 `service_healthy` 依赖），实测 `docker compose up -d --build`、`ps`、`logs`、`8081` 端口 10 接口 Swagger 与 `down` 清理通过。
-- [ ] **E09【已跟练，继续验收】OpenAPI 接口文档与技术交付文档**：已引入适配 Boot 4 的 `springdoc-openapi-starter-webmvc-ui 3.1.1` 并放行白名单，浏览器打开 Swagger UI 自动呈现全部 8 个在线接口（OAS 3.1）；《系统架构与接口设计文档》留待里程碑 4 完善。
+- [ ] **E09【已跟练，继续验收】OpenAPI 接口文档与技术交付文档**：已引入适配 Boot 4 的 `springdoc-openapi-starter-webmvc-ui 3.1.1` 并放行白名单，浏览器打开 Swagger UI 自动呈现全部 10 个在线接口（OAS 3.1）；项目 README 与需求/设计/验收文档已同步整理为可对外展示版本。
 - [ ] **E10【待学】Git 协作基本流程**：在练习分支完成一项修改，检查 diff，处理一次受控合并冲突；会区分工作区/暂存区/提交并保留有意义记录，不盲目回退未提交成果。
 
 **A阶段总验收：** 标准 RESTful 工单闭环＋三角色权限/事务/乐观锁/索引验证＋OpenAPI 文档与可复现 Fat JAR 启动；本人能独立改一个完整小功能并解释设计。只完成勾选文档不能算验收。
@@ -129,11 +130,11 @@ J07—J10作为沿途巩固项，不要求全部重新验收后才继续当前We
 - [ ] **O03【后置】Agent 受控工具调用、轻量 RAG 与人工采纳联调**：在 Python 侧落地受控只读 Tool Calling（带步数/超时护栏）与设备资料/历史工单检索引用，写回工单操作由人工确认并经 Java 接口校验权限与 `expectedVersion`。
 - [ ] **O04【后置】MCP、多 Agent 与系统评测进阶**：在单 Agent 可靠联调后，按需扩展 MCP 协议、多 Agent 协作与系统评测。
 
-## 今天只看这一小段
+## 今天只看这一小段（纯 Java 项目已收官 → 求职冲刺）
 
-1. **第 14 周（A2 收口与规范化，当前优先）**：收口 `/api/v1/tickets` 列表三角色权限与动态分页、补 `/api/v1/devices` 与联合索引 `EXPLAIN`；瘦身 Controller（`@Valid`、`LoginUser`、`Result<T>`），接入 OpenAPI 3 / Knife4j、SLF4J + MDC 与 Fat JAR / Tomcat 参数配置。
-2. **第 15—16 周（M1 Redis + M2 RabbitMQ）**：依次完成 JWT + Redis、Cache-Aside 缓存、幂等防重，以及 RabbitMQ `AFTER_COMMIT` 异步通知、TTL + 死信队列 SLA 超时告警、Confirm + 手动 ACK + 消费幂等。
-3. **第 17 周（并发验证、Docker 部署与压测）**：补真实 MySQL 多线程并发派单测试、Docker Compose 一键编排与缓存压测对比；全程并行每日力扣 Hot 100 与核心八股整理。
+1. **项目开源封装与防追问（J1 / E10）**：核查配置无真实密码后推送项目至 GitHub，30 分钟补齐 `E10` 分支合并冲突实操；吃透 10 道项目灵魂追问与 5–8 分钟脱稿讲稿。
+2. **核心八股高频攻坚（J2 / P02–P04）**：按里程碑驱动依次打透 MySQL → Spring/MyBatis → Redis+RabbitMQ → Java 集合+JUC → JVM+计网 Top 20，沉淀可 2 天速刷的个人精简笔记。
+3. **力扣保命手撕与简历投递（J3–J5 / P01 / P07）**：推进力扣 Hot 100 高频 40 题 Java 盲敲二刷 + 卡码网 ACM 快读；定稿 1 页纸简历并跑 2 场全真模拟面，开启杭州 Java 后端日常实习分批投递与录音复盘。
 
 不因更新计划更改任何已有验收勾选。
 
@@ -160,12 +161,13 @@ Git提交编号或本地版本备份：
 
 | 阶段检查 | 项目实现证据 | 本人能力证据 | 当前结论 |
 | --- | --- | --- | --- |
-| A0 SQL/JDBC | JOIN筛选、统计/分页、SQL事务/版本竞争、JDBC查询/更新回滚已有跟练反馈 | 独立解释与新业务变体继续巩固 | 已切入正式 Spring Boot + MyBatis 项目 |
-| A1 数据库/HTTP 闭环 | 真实 MySQL 已跑通创建、派单、解决、验收关闭四态闭环，清理早期文件代码并完成标准 8 子包分层 | 已实测 4 号/5 号工单全链路与 400/404/409 分支，独立变体继续验收 | 主流程已跑通，进入 A2 工程化 |
-| A2 工程规范与交付（当前） | 已落地 MySQL `app_user` 登录、`@PreAuthorize`、单条/日志三角色归属隔离、创建自动绑登录人、`expectedVersion` 乐观锁、`ticket_action_log` + `@Transactional` 与 H2 外键回滚测试（4 项全绿） | 已实测多角色 `200/401/403/409`、修复 `findLogs` 角色比对 bug 并手写外键回滚测试 | 当前第 14 周，收尾列表分页、Controller 瘦身、OpenAPI、SLF4J 与 Fat JAR |
-| M1 Redis 缓存与幂等（R01–R04） | Spring Data Redis、JWT+Redis、Cache-Aside 缓存、创建幂等防重与压测 | 解释穿透/雪崩/一致性、分布式锁 vs 乐观锁并实测压测对比 | 第 15 周主攻 |
-| M2 RabbitMQ 异步与死信（M01–M04） | `AFTER_COMMIT` 异步通知、TTL+DLX 超时告警、Confirm+手动 ACK+消费幂等 | 验证事务回滚不误发、超时告警与重复消息幂等去重 | 第 16 周主攻 |
-| O 二期后置扩展（O01–O04） | 微服务拆分设计；独立 Python（FastAPI + LangGraph）Agent 服务对接本项目 | 不阻挡纯 Java 后端交付，后续双栈拓展 | 后置扩展 |
+| A0 SQL/JDBC | JOIN 筛选、统计/分页、SQL 事务/版本竞争、JDBC 查询/更新回滚已有跟练反馈 | 独立解释与新业务变体继续巩固 | 已切入并完成 Spring Boot + MyBatis 项目 |
+| A1 数据库/HTTP 闭环 | 真实 MySQL 跑通创建、派单、解决、验收关闭四态闭环，标准 8 子包分层与 XML 动态分页 | 已实测全链路、三角色隔离、零模板交付 `/api/v1/devices` 与 3 条联合索引 `EXPLAIN` | ✅ 已通关 |
+| A2 工程规范与交付 | `LoginUser`、`@Valid`、`Result<T>`、SLF4J+MDC、OpenAPI 3（10 接口）、35.42 MB Fat JAR、50 线程并发测试（5/5 绿）与 Docker Compose 四容器编排 | 多角色 `200/400/401/403/404/409`、外键回滚、并发派单与一键容器部署全实测通过 | ✅ 已通关（待补 `E10` 分支冲突小实操） |
+| M1 Redis 缓存与幂等（R01–R04） | Spring Data Redis、无状态 JWT+Redis 黑名单、Cache-Aside（随机 TTL/空值防穿透/写后删缓存）、`X-Request-Id` 幂等与 20 并发压测 | 实测命中/删缓存/防穿透/登出 401/幂等 409 与 `2246.8` vs `2143.8 req/s` 归因 | ✅ 已通关 |
+| M2 RabbitMQ 异步与死信（M01–M04） | `AFTER_COMMIT` 异步通知、15s TTL+DLX 超时告警、Confirm+手动 `basicAck`+Redis `messageId` 消费幂等 | 实测 409 不误发、超时告警与及时派单忽略及消费去重 | ✅ 已通关 |
+| 贯穿求职冲刺（P01–P04 / P07） | 纯 Java 项目已于 12-04 提前收官，全部精力切入算法、八股与面试表达 | 推进力扣 Hot 100 高频 40 题、核心八股口述、项目深度防追问与简历模拟面 | 🔥 当前全速推进 |
+| O 二期后置扩展（O01–O04） | 微服务拆分设计；独立 Python（FastAPI + LangGraph）Agent 服务对接本项目 | 不阻挡纯 Java 求职冲刺，后续双栈拓展 | 后置扩展 |
 
 已有Java/Maven/文件仓库成果不要求重复做完；若某概念无法解释，只补对应小练习。跳过同质断言可以记录已理解，但不能将未执行的关键事务或压测验证写成通过。
 

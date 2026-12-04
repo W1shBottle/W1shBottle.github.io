@@ -12,4 +12,4 @@
 
 **纯 Java 后端 4 大里程碑（A1/A2/M1 Redis/M2 RabbitMQ/并发压测与 Docker Compose）已全线通关收官**：已完成 Redis Cache-Aside/幂等/JWT 登出黑名单、RabbitMQ `AFTER_COMMIT` 异步通知与 TTL+DLX 15 秒未派单 SLA 超时告警（手动 ACK + Redis 消费幂等）、50 线程并发派单乐观锁测试（5/5 全绿）、20 并发×1000 次缓存对比压测及 `Dockerfile` + `docker-compose.yml` 四容器一键编排实测；接下来转入力扣 Hot 100、八股原理与杭州 Java 后端日常实习投递准备。
 
-[技能清单](/learning/checklists/) · [第 1–17 周学习计划](/learning/schedule/) · [12 月 4 日纯 Java 后端全线收官](/posts/ops-ticket-20261204/) · [项目文档](/learning/project-docs/) · [连续阅读版](/learning/downloads/reader.html) · [下载自学包](/learning/downloads/java-internship-self-study.zip)
+[技能清单](/learning/checklists/) · [阶段计划与求职冲刺](/learning/schedule/) · [12 月 4 日纯 Java 后端全线收官](/posts/ops-ticket-20261204/) · [项目文档](/learning/project-docs/) · [连续阅读版](/learning/downloads/reader.html) · [下载自学包](/learning/downloads/java-internship-self-study.zip)

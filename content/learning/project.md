@@ -10,7 +10,7 @@
 
 > 本页说明项目整体路线；具体代码现状与验收记录请配合[项目文档](/learning/project-docs/)和[学习时间线](/learning/#progress)阅读。计划中的能力不代表已经实现或掌握。
 
-更新于 2026-11-28。项目统一采用 **Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4 / Redis / RabbitMQ**，专注打造贴近设备/工业软件与互联网后台真实场景的纯 Java 后端系统；不采用 Spring AI，AI / Agent 能力留待二期以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。
+更新于 2026-12-04。项目统一采用 **Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4 / Redis / RabbitMQ**，专注打造贴近设备/工业软件与互联网后台真实场景的纯 Java 后端系统；不采用 Spring AI，AI / Agent 能力留待二期以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。
 
 ## 当前实测进展（2026-12-04 · 纯 Java 后端全线收官）
 
@@ -24,11 +24,11 @@
 
 | 阶段 | 亲手交付 | 达标证据 |
 | --- | --- | --- |
-| A1 后端业务闭环 | MySQL 建表、MyBatis 映射、创建/查询/派单/解决/关闭四态接口与规范分层、联合索引 `EXPLAIN` | 真实 MySQL 跑通四态流转与 400/404/409 分支，能独立画出调用链与解释执行计划 |
-| A2 工程规范与交付（当前） | 三角色列表隔离分页、`@Valid` + `LoginUser` + `Result<T>`、OpenAPI 文档、SLF4J + MDC、Fat JAR / Tomcat 参数与并发回滚测试 | 多角色 `200/401/403/409` 实测、并发派单仅 1 次成功、在线接口文档可调与可复现部署 |
-| M1 Redis 缓存与幂等（R01–R04） | JWT + Redis 登录态、设备/工单 Cache-Aside（防穿透/雪崩/删缓存）、`X-Request-Id` 防重幂等、缓存前后压测对比 | 命中/失效/防穿透与幂等拦截实测，保留真实压测条件与数据 |
-| M2 RabbitMQ 异步与死信（M01–M04） | `AFTER_COMMIT` 异步通知、TTL + 死信队列（DLX）超时未派单告警、Confirm + 手动 ACK + `messageId` 消费幂等 | 事务回滚不误发、超时工单自动写入升级日志、重复投递幂等去重 |
-| O 二期后置扩展（O01–O04） | 微服务演进拆分设计文档；独立 `ops-agent-py`（Python + FastAPI + LangGraph）服务对接本项目 | 不阻挡纯 Java 后端交付，后续直接复用 OpenAPI / JWT / Redis / RabbitMQ 形成跨语言闭环 |
+| A1 后端业务闭环（✅ 已通关） | MySQL 建表、MyBatis 映射、创建/查询/派单/解决/关闭四态接口与规范分层、联合索引 `EXPLAIN` | 真实 MySQL 跑通四态流转与 400/404/409 分支，完成 2 万行联合索引 `EXPLAIN` 实测 |
+| A2 工程规范与交付（✅ 已通关） | 三角色列表隔离分页、`@Valid` + `LoginUser` + `Result<T>`、OpenAPI 3（10 接口）、SLF4J + MDC、Fat JAR / Tomcat 参数、50 线程并发测试与 Docker Compose 编排 | 多角色 `200/401/403/409`、并发派单 1 成功 49 冲突、Swagger 10 接口与四容器一键启动全实测通过 |
+| M1 Redis 缓存与幂等（✅ 已通关） | 无状态 JWT + Redis 登出黑名单、设备/工单 Cache-Aside（防穿透/雪崩/删缓存）、`X-Request-Id` 防重幂等、20 并发压测对比 | 命中/失效/防穿透/幂等拦截与 `2246.8` vs `2143.8 req/s` 压测归因全实测 |
+| M2 RabbitMQ 异步与死信（✅ 已通关） | `AFTER_COMMIT` 异步通知、15s TTL + 死信队列（DLX）超时未派单告警、Confirm + 手动 `basicAck` + Redis `messageId` 消费幂等 | 事务回滚不误发、超时告警/及时派单忽略与重复投递幂等去重全实测 |
+| O 二期后置扩展（O01–O04） | 微服务演进拆分设计文档；独立 `ops-agent-py`（Python + FastAPI + LangGraph）服务对接本项目 | 不阻挡纯 Java 后端求职冲刺，后续直接复用 OpenAPI / JWT / Redis / RabbitMQ 形成跨语言闭环 |
 
 ## 第一版业务边界
 
@@ -52,4 +52,4 @@
 
 ## 技术与学习方式
 
-沿用 **Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4.13**，通过 Docker Compose 统一编排 **Redis** 与 **RabbitMQ**。将“AI 辅助编程”和“项目本身能力”严格分开记录；每次约 3 小时按最小可验证任务推进，完整阶段安排见[阶段学习计划](/learning/schedule/)。
+沿用 **Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4.13**，通过 Docker Compose 统一编排 **Redis** 与 **RabbitMQ**。将“AI 辅助编程”和“项目本身能力”严格分开记录；采用里程碑驱动（不设固定每日时长），按最小可验证任务推进，完整阶段与求职冲刺安排见[阶段学习计划](/learning/schedule/)。
