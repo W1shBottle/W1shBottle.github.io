@@ -18,10 +18,10 @@
 - **不采用 Spring AI，二期独立 Python Agent**：不在 Java 侧编写大模型调用与离线评测；未来拓展 Agent 应用方向时直接以市场主流的 **Python（FastAPI + LangGraph）** 另起独立服务（`O02–O04`），复用本项目的 OpenAPI 接口、JWT 权限边界、乐观锁、Redis 与 RabbitMQ，两边解耦零返工。
 - **不盲目硬拆微服务**：当前阶段保持高内聚单体工程，在架构文档中完整梳理设备域/工单域/通知域/AI 域的微服务拆分演进设计（`O01`），理解 Nacos、Gateway、OpenFeign 与最终一致性。完整验收口径见[技能 To-do List 与验收记录](/learning/checklists/)。
 
-## 当前进度与实测证据（2026-12-04 · 里程碑全速冲刺）
+## 当前进度与实测证据（2026-12-04 · 纯 Java 后端全线收官）
 
-- **里程碑 1（A2）与里程碑 2（M1 Redis）均已全线通关**：已取消固定每日时长限制，改为纯里程碑步骤驱动。截至 2026-12-04，在里程碑 1 全套工程规范（`LoginUser`、`@Valid`、`Result<T>`、SLF4J + MDC、OpenAPI 3、35.42MB Fat JAR、3 条联合索引 `EXPLAIN`）之上，已全部落地并实测 **M1 Redis 实战全链路**：Docker 起 `ops-redis`（`redis:7`）、设备列表与工单详情 Cache-Aside（随机 TTL 防雪崩 + 60s `"NULL"` 防穿透 + `assign`/`resolve`/`close` 写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`）及 JWT 无状态登录 + `JwtAuthenticationFilter` + Redis 登出黑名单（`401` 拦截）；**正式进入里程碑 3（M2 RabbitMQ 异步与死信）**。
-- **验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固增至 **29 项**（新增 `R01`/`R02`/`R03`），待学 **11 项**（另设 5 项按需/后置不计入分母）。
+- **4 大里程碑（A1 / A2 / M1 Redis / M2 RabbitMQ / 并发测试与 Docker Compose 交付）已全线通关**：截至 2026-12-04，已全面完成并实测 Redis Cache-Aside（随机 TTL + 60s 空值 + 写后删缓存）、`X-Request-Id` SETNX 幂等、JWT 无状态认证 + Redis 黑名单、RabbitMQ `AFTER_COMMIT` 异步通知 + TTL/DLX 15 秒未派单 SLA 超时告警 + 手动 ACK + Redis `messageId` 消费幂等、50 线程并发派单乐观锁测试（`DatabaseTicketTransactionTest` 5/5 绿）、20 并发×1000 次缓存对比压测（`2246.8` vs `2143.8 req/s`）及 `Dockerfile` + `docker-compose.yml` 四容器一键编排（`8081` 端口 10 接口 Swagger 与 `down` 清理通过）；**正式转入算法、八股与实习投递冲刺**。
+- **验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固增至 **35 项**（新增 `R01–R04`/`M01–M04`/`E06`），待学 **5 项**（另设 5 项按需/后置不计入分母）。
 
 ## 统一周次总览（第 1–17 周）
 

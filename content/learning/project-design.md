@@ -420,6 +420,12 @@ HTTP Client → Spring Security (DatabaseUserDetailsService + BCrypt + @PreAutho
   - Docker 启动本机 `ops-redis`（`redis:7`）并接入 `spring-boot-starter-data-redis`；`DeviceQueryService` 与 `DatabaseTicketQueryService` 落地 `device:enabled:list` 与 `ticket:detail:{id}` Cache-Aside（`300 + 0~60s` 随机 TTL 防雪崩、`"NULL"` 60s 空值缓存防穿透），`DatabaseTicketCommandService` 在 `assign`/`resolve`/`close` 更新 1 行后调用 `evictTicketCache` 删除详情缓存；
   - `DatabaseTicketController.create` 结合请求头 `X-Request-Id` 与 Redis `setIfAbsent("idemp:ticket:create:{userId}:{reqId}", "1", 60s)` 拦截重复提交（返回 `409`，异常时删 key 释放）；
   - 引入 `jjwt 0.12.6`（`jjwt-api`/`jjwt-impl`/`jjwt-gson` 兼容 Spring Boot 4 / Jackson 3），新建 `JwtUtil`、`LoginRequest`、`AuthController`（`POST /api/v1/auth/login` 与 `logout` 写入 `auth:jwt:blacklist:{jti}` 剩余寿命 TTL）和 `JwtAuthenticationFilter`（校验签名与 Redis 黑名单，还原 `LoginUser` 注入 `SecurityContextHolder`），`DemoSecurityConfig` 切为 `SessionCreationPolicy.STATELESS` 并淘汰 HTTP Basic。
+- **RabbitMQ 异步通知与 TTL + 死信超时告警（里程碑 3 已通关）**：
+  - `config/RabbitMqConfig` 自动声明 Topic 交换机 `ops.ticket.exchange`、通知队列 `ops.ticket.notify.queue`（`ticket.*`）、15 秒延迟队列 `ops.ticket.sla.delay.queue`（`x-message-ttl=15000` + `x-dead-letter-exchange=ops.ticket.dlx.exchange` + `x-dead-letter-routing-key=ticket.sla.timeout`）及死信队列 `ops.ticket.sla.dlq`；
+  - `DatabaseTicketCommandService` 在 `create`/`assign`/`resolve`/`close`（全部带 `@Transactional`）内经 `ApplicationEventPublisher` 发布 `TicketEventMessage`，由 `TicketEventPublisher` 的 `@TransactionalEventListener(phase = AFTER_COMMIT)` 保证事务提交后才发 MQ（创建时同时投递 `ticket.sla.delay`）；
+  - `application.properties` 开启手动 ACK 与 Confirm/Return，`TicketEventConsumer` 使用 `Channel.basicAck(deliveryTag, false)` 签收，并以 Redis `mq:notify:{messageId}` / `mq:sla:{messageId}`（24h TTL）实现消费端幂等；死信消费直查 `TicketQueryRepository` 确认真实状态，仍为 `OPEN` 触发告警，已处理则跳过。
+- **并发验证与 Docker Compose 容器化交付（里程碑 4 已通关）**：
+  - `DatabaseTicketTransactionTest` 接入 50 线程 `CountDownLatch` + `AtomicInteger` 并发派单乐观锁验证（5/5 全绿）；根目录新增 `Dockerfile`（`eclipse-temurin:21-jre`）与 `docker-compose.yml`（一键编排 `mysql:8.4` 挂载 `sql/01_schema.sql` + `redis:7` + `rabbitmq:3-management` + `app`，全配 `healthcheck` 与 `service_healthy` 依赖，宿主机映射 `8081:8080` 零端口冲突）。
 - **乐观锁与审计日志事务**：`assign`/`resolve`/`close` 在 SQL `WHERE` 中同时校验 `id`、前置状态、归属/工程师资格与 `version = #{expectedVersion}`，并在 `Service` 层通过 `@Transactional` 与 `TicketActionLogMapper.insertLog` 同事务执行（H2 外键失败回滚单测已验证自动回滚）。
 
 ### 2026-11-28 演进设计（第 14–17 周纯 Java 后端 + 二期 Python Agent 预留）

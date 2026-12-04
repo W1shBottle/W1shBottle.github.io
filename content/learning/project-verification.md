@@ -10,7 +10,7 @@
 
 [返回项目首页](/learning/project-docs/) · [需求](/learning/project-requirements/) · [设计](/learning/project-design/)
 
-核对日期：2026-12-04。本页按时间保留历次历史测试、学习者实测反馈与验收边界；第 10—21 节为前期快照，**最新 2026-11-25 至 12-04 认证授权、乐观锁四态闭环、审计日志回滚单测、里程碑 1（A2）与里程碑 2（M1 Redis + JWT）全线通关核对见文末第 22—26 节**。
+核对日期：2026-12-04。本页按时间保留历次历史测试、学习者实测反馈与验收边界；第 10—21 节为前期快照，**最新 2026-11-25 至 12-04 认证授权、乐观锁四态闭环、里程碑 1（A2）、里程碑 2（M1 Redis + JWT）、里程碑 3（M2 RabbitMQ 死信告警）与里程碑 4（并发压测与 Docker Compose 一键部署）全线通关核对见文末第 22—27 节**。
 
 ## 1. 环境与构建
 
@@ -567,3 +567,19 @@ G待验：真实工具调用、歧义追问、无结果、无权、错误参数�
   - 引入 `jjwt-api` / `jjwt-impl` / `jjwt-gson`（`0.12.6`，避开 Jackson 2/3 冲突），手写 `JwtUtil`、`LoginRequest`、`AuthController`（`POST /api/v1/auth/login` 与 `logout` 按 Token 剩余有效期写入 `auth:jwt:blacklist:{jti}`）及 `JwtAuthenticationFilter`，`DemoSecurityConfig` 切换为 `SessionCreationPolicy.STATELESS` 并移除 HTTP Basic；
   - Apifox + `redis-cli` 全链路实测全部符合预期：错密码登录 `401`、正确登录 `200` 签发 JWT、Bearer Token 访问 `/api/v1/tickets` 返回 `200` 且三角色隔离正常、`logout` 返回 `200` 且 Redis 写入黑名单 key、拿已登出的旧 Token 再次访问 `/api/v1/tickets` 被拦截返回 `401`。
 - **验证边界与下一步**：主线 46 项中已验收保持 6 项（`J01–J06`），跟练中增至 29 项（新增 `R01`/`R02`/`R03`）；缓存前后压测（`R04`）与老测试类构造器适配留待里程碑 4。下一步正式开启 **里程碑 3（M2 RabbitMQ 异步通知与延迟告警）**。
+
+## 27. 2026-12-04 里程碑 3（RabbitMQ）与里程碑 4（并发测试、压测与 Docker Compose）全线收官验收
+
+- **RabbitMQ 异步通知与 DLX 15 秒延迟告警（学习者实测）**：
+  - Docker 启动 `ops-rabbitmq`（`rabbitmq:3-management`，`5672`/`15672`）并登录管理台；接入 `spring-boot-starter-amqp`、`RabbitMqConfig`、`TicketEventMessage`、`TicketEventPublisher`（`@TransactionalEventListener(phase = AFTER_COMMIT)`）与 `TicketEventConsumer`（手动 `basicAck` + Redis `messageId` 消费幂等）；
+  - 实测创建工单后 Tomcat 线程发送 MQ、RabbitMQ 消费者线程异步消费，传错版本 `99` 派单返回 `409` 时不发消息；
+  - 实测两组 15 秒延迟对比：9 号工单（不派单）15 秒整触发 `WARN 【SLA 超时告警】工单创建超过 15 秒仍未派单！`；10 号工单（15 秒内及时派单）先删缓存并发 `ticket.assigned` 通知，15 秒到期回查 MySQL 触发 `INFO 【SLA 检查通过】工单已处理，无需告警: currentStatus=IN_PROGRESS`。
+- **50 线程并发派单乐观锁测试（学习者实测）**：
+  - 修复 `audit/DatabaseTicketTransactionTest` 适配 4 参数构造器并新增 `concurrentAssignOnlySucceedsOnce()`（50 线程 + `CountDownLatch` + `AtomicInteger`），Maven 运行 `DatabaseTicketTransactionTest` **5/5 全绿**（严格 1 成功、49 版本冲突、`version=1`、`logCount=1`），`TicketTest` **6/6 全绿**（旧版 `/api/db` 无鉴权 `DatabaseTicketHttpTest` 按预期返回 `401`）。
+- **本机缓存前后真实压测对比（助手脚本实测，20 并发 × 1,000 次 `GET /api/v1/tickets/5`）**：
+  - 开启 Redis Cache-Aside：1000/1000 成功，`0.445 s`，**QPS `2246.8 req/s`**，平均 **`8.48 ms`**（P50 `7.66 ms` / P95 `16.04 ms` / P99 `21.01 ms`）；
+  - 临时绕开缓存直查 MySQL：1000/1000 成功，`0.466 s`，**QPS `2143.8 req/s`**，平均 **`8.86 ms`**（P50 `7.91 ms` / P95 `17.63 ms` / P99 `23.05 ms`）；测后已恢复原代码。
+- **Docker Compose 四容器一键编排（学习者实测）**：
+  - 新建 `Dockerfile` 与 `docker-compose.yml`（编排 `mysql:8.4` 挂载 `sql/01_schema.sql` + `redis:7` + `rabbitmq:3-management` + `app` 映射 `8081:8080`）；
+  - 实测 `docker compose up -d --build` 4 容器全绿（`mysql`/`redis`/`rabbitmq` 均为 `healthy`，`app` `Started`），`docker compose ps` 与 `docker compose logs --tail=30 app` 正常，浏览器打开 `http://127.0.0.1:8081/swagger-ui/index.html` 呈现全部 **10 个接口文档**，`docker compose down` 5/5 清理完毕。
+- **收官结论**：纯 Java 后端主线 4 大里程碑全部实测通关；主线 46 项中已验收保持 **6 项（`J01–J06`）**，跟练中增至 **35 项**（新增 `R04`/`M01–M04`/`E06`），待学 5 项，正式转入算法、八股与实习投递冲刺。

@@ -8,7 +8,7 @@
   "lastmod": "2026-12-04T00:00:00+08:00"
 }
 
-2026-12-04 核对：项目已**全线通关里程碑 1（A2 工程规范收口）与里程碑 2（M1 Redis 缓存、幂等与 JWT 认证）**——所有接口统一收口至 `/api/v1/auth`、`/api/v1/tickets` 与 `/api/v1/devices`，全站采用 `Result<T>(code, message, data, requestId)` + `RequestIdFilter` MDC 链路追踪、`@Valid`、OpenAPI 3、35.42MB Fat JAR 与 `ticket` 表 3 条联合索引；认证已由 HTTP Basic 升级为 **JWT 无状态认证（`STATELESS` + `JwtAuthenticationFilter`）与 Redis 登出黑名单（`auth:jwt:blacklist:{jti}`）**；设备列表与工单详情已接入 Redis Cache-Aside（随机 TTL + 60s 空值防穿透 + 写后删缓存），创建工单已落地 `X-Request-Id` SETNX 防重幂等（`201/409`）。下一步正式进入 **里程碑 3（M2 RabbitMQ）** → **里程碑 4（并发测试、缓存压测与 Docker 部署）**。
+2026-12-04 核对：项目已**全线通关纯 Java 后端 4 大里程碑（A1/A2/M1 Redis/M2 RabbitMQ/并发压测与 Docker Compose 一键编排）**——全部 10 个标准 RESTful 接口统一收口至 `/api/v1/auth`、`/api/v1/tickets` 与 `/api/v1/devices`，配套 `Result<T>` + `RequestIdFilter` MDC 链路追踪、`@Valid`、OpenAPI 3、3 条联合索引；认证采用 JWT 无状态认证 + Redis 登出黑名单；设备/工单详情落地 Cache-Aside 与 `X-Request-Id` 防重幂等；事件通知落地 RabbitMQ `AFTER_COMMIT` + TTL/DLX 15 秒超时告警 + 手动 ACK + Redis `messageId` 幂等，并通过 50 线程并发乐观锁测试、缓存压测对比与 4 容器 `docker-compose.yml` 一键部署验收。
 
 ## 当前样本和状态
 

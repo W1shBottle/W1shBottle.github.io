@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-04",
-  "stage": "纯 Java 后端里程碑冲刺：里程碑 2（M1 Redis 缓存、幂等与 JWT 认证）已全线通关，正式进入里程碑 3（M2 RabbitMQ 异步与死信）",
+  "stage": "纯 Java 后端 4 大里程碑（A1/A2/M1 Redis/M2 RabbitMQ/并发压测与 Docker Compose）已全线通关收官，转入算法、八股与实习投递冲刺",
   "projects": {
     "ops-ticket": "设备运维工单"
   },
@@ -250,10 +250,10 @@
       "date": "2026-12-04",
       "project": "ops-ticket",
       "status": "reviewed",
-      "title": "Redis 实战全链路：Cache-Aside 缓存、X-Request-Id 防重幂等与 JWT 登出黑名单",
-      "summary": "合并整理 12 月 3 日至 4 日凌晨的里程碑 2（M1 Redis）全链路实战：Docker 起 redis:7 容器并接入 spring-boot-starter-data-redis，落地设备列表与工单详情 Cache-Aside（随机 TTL 防雪崩、60s 空值防穿透、assign/resolve/close 写后删缓存），在创建工单落地基于 X-Request-Id 与 Redis SETNX 的防重幂等（201/409），并将认证升级为 JJWT 0.12.6（jjwt-gson）无状态登录、JwtAuthenticationFilter 鉴权与 Redis 登出黑名单。",
-      "verification": "本人全部手写并在本机 Docker Redis + MySQL + Apifox 实测通过：设备列表与 5 号工单详情命中/未命中回源日志及 redis-cli 键值/TTL 正常，999999 不存在工单命中 60s 空值缓存，6 号工单派单后自动删缓存并回源读出最新 IN_PROGRESS v1；同 X-Request-Id 连续创建返回 201 与 409；JWT 错密码 401、正确登录 200、Bearer 访问 /api/v1/tickets 200 且三角色隔离正常、logout 写入 auth:jwt:blacklist:{jti} 后旧 Token 复访返回 401。主线 46 项中已验收保持 6 项（J01–J06），跟练中由 26 增至 29 项（新增 R01/R02/R03），缓存前后压测对比（R04）留待里程碑 4。",
-      "next": "正式开启里程碑 3（M2 RabbitMQ 异步通知与延迟告警）：Docker 启动 RabbitMQ（含管理控制台）并接入 spring-boot-starter-amqp，依次落地 AFTER_COMMIT 异步通知与 TTL + 死信队列（DLX）SLA 超时告警。",
+      "title": "Redis、JWT、RabbitMQ 死信告警与 Docker Compose：纯 Java 后端全线收官",
+      "summary": "合并记录 12 月 3 日至 4 日连续冲刺：全线打通里程碑 2（M1 Redis Cache-Aside 防雪崩/穿透/写后删缓存、X-Request-Id SETNX 幂等与 JWT 无状态登录+Redis 登出黑名单）、里程碑 3（M2 RabbitMQ AFTER_COMMIT 异步通知、TTL+DLX 15 秒未派单 SLA 超时告警、手动 ACK 与 Redis messageId 消费幂等）与里程碑 4（50 线程并发派单乐观锁测试、20 并发×1000 次缓存对比压测及 Dockerfile + docker-compose.yml 四容器一键编排），纯 Java 后端项目圆满收官。",
+      "verification": "本人全部手写并实测通过：Redis 缓存/空值/删缓存/幂等 201-409 与 JWT 登录/登出黑名单 200-401；RabbitMQ 异步通知与 409 不误发、9 号单 15s 超时告警与 10 号单 15s 内派单检查通过；DatabaseTicketTransactionTest 5/5 全绿（含 50 线程并发抢单严格 1 成功 49 冲突、version=1、logCount=1）与 TicketTest 6/6 全绿；本机 20 并发×1000 次压测实测缓存 2246.8 req/s (8.48ms) vs 直查 MySQL 2143.8 req/s (8.86ms)；docker compose up -d --build 四容器全绿健康并在 8081 端口验证 10 个 Swagger 接口，docker compose down 5/5 清理完毕。主线 46 项中已验收保持 6 项（J01–J06），跟练中由 26 增至 35 项（新增 R01–R04、M01–M04、E06），待学 5 项。",
+      "next": "完成 JavaProject 本地 Git 完整提交存档，转入力扣 Hot 100、八股核心原理、5–8 分钟项目脱稿表达与杭州 Java 后端日常实习投递准备。",
       "note": "/posts/ops-ticket-20261204/"
     }
   ],

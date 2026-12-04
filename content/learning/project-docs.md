@@ -12,7 +12,11 @@
 
 围绕“设备报修 → 派单 → 处理 → 验收”持续演进的 **纯 Java 后端实战项目**（Spring Boot + MyBatis + MySQL，规划接入 Redis 与 RabbitMQ）。项目已完成从早期内存/文件控制台原型向真实数据库 Web 后端的完整切换，并清理旧文件仓库与控制台演示代码，按标准 Spring Boot 8 子包组织。
 
-文档核对日期：2026-12-04。**里程碑 1（A2 工程规范收口）与里程碑 2（M1 Redis 缓存、幂等与无状态认证）均已全线通关**：在真实 MySQL 四态闭环、`LoginUser` + `@AuthenticationPrincipal`、`@Valid`、`Result<T>`、`RequestIdFilter` + SLF4J MDC、OpenAPI 3（OAS 3.1）、35.42MB Fat JAR、Tomcat 参数、`TicketMapper.xml` 动态分页、`ticket` 表 3 条联合索引（2 万行 `EXPLAIN` 对比）与 H2 外键回滚测试（4 项全绿）基础上，已全面落地 **Docker Redis（`redis:7`）+ Spring Data Redis**：设备列表与工单详情 Cache-Aside（随机 TTL 防雪崩、`"NULL"` 60s 空值防穿透、`assign`/`resolve`/`close` 写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`），以及 **JWT 无状态登录 + `JwtAuthenticationFilter` + Redis 登出黑名单**（已彻底移除 HTTP Basic）。接下来正式进入 **里程碑 3（M2 RabbitMQ 异步通知与死信延迟告警）** → **里程碑 4（并发测试、缓存压测与 Docker Compose 部署）**。
+文档核对日期：2026-12-04。**纯 Java 后端 4 大里程碑（A1 / A2 / M1 Redis / M2 RabbitMQ / 并发测试与 Docker Compose 交付）已全线通关收官**：
+- **业务与工程规范**：真实 MySQL 四态闭环、标准 8 子包分层、`TicketMapper.xml` 动态分页、3 条联合索引（2 万行隔离表 `EXPLAIN` 实测）、`LoginUser` + `@AuthenticationPrincipal`、`@Valid` + `Result<T>`、`RequestIdFilter` + SLF4J MDC、SpringDoc OpenAPI 3（10 接口 OAS 3.1）与可执行 Fat JAR + Tomcat 参数。
+- **Redis 与无状态认证**：设备/工单详情 Cache-Aside（随机 TTL 防雪崩、60s `"NULL"` 空值防穿透、`assign`/`resolve`/`close` 写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`）、JWT 无状态登录 + `JwtAuthenticationFilter` + Redis 登出黑名单（`200/401`），并完成本机 20 并发 × 1,000 次缓存对比压测（`2246.8` vs `2143.8 req/s`）。
+- **RabbitMQ 异步与延迟告警**：`AFTER_COMMIT` 事务提交后发 Topic 事件（409 失败不误发）、TTL + 死信交换机（DLX）15 秒未派单 SLA 超时告警、手动 ACK（`channel.basicAck`）+ Redis `messageId` 消费幂等。
+- **并发验证与容器编排**：`DatabaseTicketTransactionTest` 5/5 全绿（含 50 线程并发派单乐观锁测试：严格 1 成功、49 冲突、`version=1`、`logCount=1`）、`TicketTest` 6/6 全绿；提供 `Dockerfile` + `docker-compose.yml` 一键拉起 MySQL 8.4 + Redis 7 + RabbitMQ 3 + Java 应用四容器（`8081` 端口实测 10 接口 Swagger 与 `down` 清理通过）。
 
 ## 项目文档
 
@@ -102,8 +106,8 @@ JavaProject/
 
 ## 已知限制（当前待收口项）
 
-- 早期 `DatabaseTicketTransactionTest` 与 `DatabaseTicketHttpTest` 仍待适配 `DatabaseTicketCommandService` 注入 `StringRedisTemplate` 后的构造器与 `/api/v1` JWT 路径，将于里程碑 4 统一重构并补齐真实 MySQL 多线程并发派单测试。
-- RabbitMQ `AFTER_COMMIT` 异步通知与 TTL+DLX 超时告警（里程碑 3）、缓存前后压测对比（`R04`）及 Docker Compose 一键编排（里程碑 4）按计划全速落地。
+- 早期无鉴权 `/api/db` 路径的 `DatabaseTicketHttpTest` 在启用 JWT 无状态认证后按预期返回 `401`，后续按需迁移为 `/api/v1` JWT 集成测试或标注跳过；真实 MySQL 独立测试库回归按需补齐。
+- 二期独立 Python（FastAPI + LangGraph）Agent 服务（`O02–O04`）与微服务拆分落地（`O01`）列为后置扩展，不阻挡当前纯 Java 后端完整交付。
 
 ## 学习进度与下一步（2026-11-28 更新）
 
@@ -118,4 +122,4 @@ JavaProject/
 | 并发测试、部署与压测交付 | 第 17 周 | 真实 MySQL 隔离回滚与多线程并发派单测试、Docker Compose 一键编排与 Linux 排错、缓存前后压测对比、《架构与接口设计文档》（含微服务演进方案） | 多线程并发派单仅 1 次成功其余 409、一键拉起全套服务与真实压测记录 |
 | 二期独立 Python Agent（后置 O02–O04） | 二期按需 | 另起独立 `ops-agent-py`（FastAPI + LangGraph），复用本项目 OpenAPI / JWT / 乐观锁 / Redis / RabbitMQ | 不阻挡纯 Java 后端交付，二期完成后形成双栈能力 |
 
-**下一项亲手任务（正式开启里程碑 3：M2 RabbitMQ 异步与死信）**：Docker 启动带管理控制台的 RabbitMQ 实例，接入 `spring-boot-starter-amqp` 跑通收发，随后依次落地 `@TransactionalEventListener(phase = AFTER_COMMIT)` 异步通知解耦与 TTL + 死信队列（DLX）SLA 超时告警。
+**项目收官与下一步**：纯 Java 后端 4 大里程碑已全部落地并实测通过，支持执行 `mvn -DskipTests package` + `docker compose up -d --build` 在 `http://127.0.0.1:8081/swagger-ui/index.html` 一键启动全套服务；接下来转入力扣 Hot 100、核心八股复盘与实习面试表达准备。

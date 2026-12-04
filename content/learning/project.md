@@ -12,11 +12,11 @@
 
 更新于 2026-11-28。项目统一采用 **Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4 / Redis / RabbitMQ**，专注打造贴近设备/工业软件与互联网后台真实场景的纯 Java 后端系统；不采用 Spring AI，AI / Agent 能力留待二期以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。
 
-## 当前实测进展（2026-12-04）
+## 当前实测进展（2026-12-04 · 纯 Java 后端全线收官）
 
-- **A1 核心业务 & A2 工程化（里程碑 1 已全线通关）**：真实 MySQL 四态闭环、标准 8 子包分层、3 条联合索引 `EXPLAIN` 实测、`LoginUser` + `@AuthenticationPrincipal`、`@Valid`、`Result<T>`、`RequestIdFilter` + MDC、SpringDoc OpenAPI 3 在线文档、35.42MB Fat JAR 与内嵌 Tomcat 参数、`TicketMapper.xml` 动态分页、`GET /api/v1/devices`、`expectedVersion` 乐观锁（`409`）及 H2 外键回滚测试（4 项全绿）均已实测通过。
-- **M1 Redis 缓存与幂等（里程碑 2 已全线通关）**：Docker 启动 `ops-redis`（`redis:7`）并接入 `spring-boot-starter-data-redis`，落地设备列表与工单详情 Cache-Aside（随机 TTL 防雪崩、`"NULL"` 60s 空值防穿透、`assign`/`resolve`/`close` 写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`），以及 JWT 无状态登录 + `JwtAuthenticationFilter` + Redis 登出黑名单全链路实测通过（`200/401`）。
-- **M2 RabbitMQ（当前开启）/ 里程碑 4 交付 / 二期 Python Agent**：正式进入里程碑 3（M2 RabbitMQ 异步通知与 DLX 延迟告警），随后在里程碑 4 收尾并发测试、缓存压测对比与 Docker Compose 一键部署。
+- **A1 核心业务 & A2 工程化（里程碑 1 已通关）**：真实 MySQL 四态闭环、标准 8 子包分层、3 条联合索引 `EXPLAIN` 实测、`LoginUser` + `@AuthenticationPrincipal`、`@Valid`、`Result<T>`、`RequestIdFilter` + MDC、SpringDoc OpenAPI 3 在线文档（10 接口）、可执行 Fat JAR 与内嵌 Tomcat 参数、`TicketMapper.xml` 动态分页、`GET /api/v1/devices`、`expectedVersion` 乐观锁（`409`）与审计日志事务回滚均已实测通过。
+- **M1 Redis 缓存与幂等（里程碑 2 已通关）**：设备列表与工单详情 Cache-Aside（随机 TTL + 60s `"NULL"` 防穿透 + 写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`）、JWT 无状态登录 + Redis 登出黑名单（`200/401`），并完成 20 并发×1000 次本机缓存对比压测（`2246.8` vs `2143.8 req/s`）。
+- **M2 RabbitMQ 与容器化交付（里程碑 3 & 4 已通关）**：`@TransactionalEventListener(phase = AFTER_COMMIT)` 异步通知、TTL+DLX 15 秒未派单 SLA 超时告警（9 号单超时告警 / 10 号单及时派单检查通过）、手动 ACK + Redis `messageId` 消费幂等、50 线程并发派单乐观锁测试（5/5 全绿）以及 `Dockerfile` + `docker-compose.yml` 四容器一键编排实测全部通过；二期独立 Python Agent 留待后续扩展。
 
 ## 目标与阶段
 

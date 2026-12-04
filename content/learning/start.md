@@ -33,11 +33,11 @@
 
 项目目录：`JavaProject`，包名 `cn.wishbottle.opsticket`，已清理早期控制台/文件演示代码并按标准 8 子包（`config`/`controller`/`domain`/`dto`/`exception`/`mapper`/`repository`/`service`）组织。
 
-## 当前接续点（2026-12-04）
+## 当前接续点（2026-12-04 · 纯 Java 后端收官）
 
-- **里程碑 1（A2）与里程碑 2（M1 Redis）已全线通关**：除真实 MySQL 四态闭环、`LoginUser`、`@Valid`、`Result<T>`、`RequestIdFilter` + MDC、OpenAPI 3、35.42MB Fat JAR、联合索引 `EXPLAIN`、乐观锁与 H2 回滚测试外，12 月 3 日至 4 日凌晨已完成 Docker `ops-redis` + Spring Data Redis 接入、设备/工单详情 Cache-Aside（随机 TTL 防雪崩、`"NULL"` 60s 防穿透、`assign`/`resolve`/`close` 写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`），以及 JWT 无状态认证 + `JwtAuthenticationFilter` + Redis 登出黑名单全链路实测。
-- **主线验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固增至 **29 项**（新增 `R01`/`R02`/`R03`），待学 **11 项**。
-- **下一步（正式开启里程碑 3：M2 RabbitMQ 异步与死信）**：Docker 启动 RabbitMQ（含管理控制台）并接入 `spring-boot-starter-amqp`，落地 `@TransactionalEventListener(phase = AFTER_COMMIT)` 异步通知解耦与 TTL + 死信队列（DLX）工单 SLA 超时告警，随后在里程碑 4 收尾并发测试、缓存压测对比与 Docker Compose 一键部署。
+- **4 大里程碑已全线通关**：除 A1/A2 核心业务与工程规范外，12 月 3 日至 4 日已连续打通 **M1 Redis**（Cache-Aside 防雪崩/穿透/写后删缓存、`X-Request-Id` SETNX 幂等、JWT 无状态登录 + Redis 登出黑名单）、**M2 RabbitMQ**（`AFTER_COMMIT` 异步通知、TTL+DLX 15 秒未派单 SLA 超时告警、手动 ACK + Redis `messageId` 消费幂等）以及 **M4 质量与交付**（50 线程并发乐观锁测试 5/5 全绿、20 并发×1000 次缓存对比压测、`Dockerfile` + `docker-compose.yml` 四容器一键编排与 `8081` 端口 10 接口验收）。
+- **主线验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固增至 **35 项**（新增 `R01–R04`/`M01–M04`/`E06`），待学 **5 项**。
+- **下一步（转入求职冲刺）**：完成项目本地 Git 存档提交，聚焦力扣 Hot 100、MySQL/Redis/RabbitMQ/JUC/JVM 核心八股、5–8 分钟项目脱稿表达与杭州 Java 后端日常实习投递；二期独立 Python Agent（`O02–O04`）留待实习落定后按需拓展。
 
 ## 纯 Java 后端核心交付边界
 

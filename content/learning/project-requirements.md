@@ -10,7 +10,7 @@
 
 [返回项目首页](/learning/project-docs/) · [设计](/learning/project-design/) · [运行与验收](/learning/project-verification/)
 
-核对日期：2026-12-04。截至 2026-12-04，项目已**全线通关里程碑 1（A2 工程规范收口）与里程碑 2（M1 Redis 缓存、幂等与 JWT 无状态认证）**：真实 MySQL 跑通四态闭环、`LoginUser` + `@AuthenticationPrincipal`、`@Valid` + `Result<T>`、`RequestIdFilter` + MDC、OpenAPI 3、35.42MB Fat JAR、3 条联合索引 `EXPLAIN` 对比、设备/工单 Cache-Aside（防雪崩/防穿透/写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`）及 JWT 无状态登录 + Redis 登出黑名单均已实测通过；正式进入 **里程碑 3（M2 RabbitMQ 异步通知与死信告警）**。历史章节保留当时的学习快照。
+核对日期：2026-12-04。截至 2026-12-04，项目已**全线通关纯 Java 后端全部 4 大里程碑（A1/A2/M1 Redis/M2 RabbitMQ/并发压测与 Docker Compose 一键编排）**：真实 MySQL 四态闭环、`LoginUser` + `@AuthenticationPrincipal`、`@Valid` + `Result<T>`、`RequestIdFilter` + MDC、OpenAPI 3（10 接口）、3 条联合索引 `EXPLAIN`、Redis Cache-Aside + `X-Request-Id` 幂等 + JWT 登出黑名单、RabbitMQ `AFTER_COMMIT` 异步通知 + TTL/DLX 15 秒超时告警 + 手动 ACK + Redis `messageId` 消费幂等、50 线程并发派单乐观锁测试（5/5 全绿）、本机缓存对比压测及 `Dockerfile` + `docker-compose.yml` 四容器一键部署均已实测通过。历史章节保留当时的学习快照。
 
 ## 1. 项目背景与目标用户
 

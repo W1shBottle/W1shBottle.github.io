@@ -82,9 +82,9 @@ J07—J10作为沿途巩固项，不要求全部重新验收后才继续当前We
 - [ ] **E03【已跟练，继续验收】角色与资源归属授权**：已收口 `/api/v1/tickets` 并下线 3 个无权限 `/api/db` 调试读接口，完成单条详情、动态分页列表（SQL `WHERE`）与操作日志的三角色归属隔离、`POST` 创建自动取登录人、三态流转权限实测，并零模板独立交付启用设备接口 `GET /api/v1/devices`（`200/401`）。
 - [ ] **E04【已跟练，继续验收】业务事务与审计日志**：已亲手建出 `ticket_action_log` 表，在 `assign`/`resolve`/`close` 上用 `@Transactional` 绑定状态更新与写日志（实测 5 号工单 3 条流水提交），并亲手在隔离 H2 写出外键失败回滚测试（4 项全绿）；下一步补真实 MySQL 隔离测试库回滚验证。
 - [ ] **E05【已跟练，继续验收】乐观锁、防重幂等与并发冲突**：已在 `assign`/`resolve`/`close` 三条状态操作上亲手接入并实测 `expectedVersion` 乐观锁（旧版本返回 `409`、成功递增版本），并在创建工单落地 `X-Request-Id` + Redis `setIfAbsent` 防重幂等（`201/409` 实测通过）；下一步在里程碑 4 补真实多线程并发竞争测试。
-- [ ] **E06【待学】集成测试与并发测试**：保留现有 JUnit；基于真实 MySQL 隔离测试库补齐权限、事务回滚与多线程并发派单测试（验证并发竞争仅 1 次成功其余 409），区分单元/集成测试与 Mock/真实依赖。
+- [ ] **E06【已跟练，继续验收】集成测试与并发测试**：保留现有 `TicketTest`（6 项全绿），修复 `DatabaseTicketTransactionTest` 并新增 50 线程 `CountDownLatch` + `AtomicInteger` 并发派单乐观锁测试（5 项全绿，严格验证 1 次成功、49 次版本冲突、`version=1`、`logCount=1`）；独立真实 MySQL 回归测试库按需补齐。
 - [ ] **E07【已跟练，继续验收】SLF4J 规范日志与排错**：已编写 `RequestIdFilter`（`OncePerRequestFilter` + `MDC.put/remove` 防线程池串台）、配置控制台 `[req=%X{requestId:-none}]`、在 `Result<T>` 自动回填 `MDC.get("requestId")` 并在 Service/ExceptionHandler 落地 SLF4J 日志，实测响应 JSON/响应头/控制台三处 `requestId` 一致。
-- [ ] **E08【已跟练，继续验收】Tomcat、Fat JAR 与 Docker/Linux 部署**：已在 `pom.xml` 切换 `spring-boot-maven-plugin` 打出 35.42 MB 可执行 Fat JAR，并显式配置内嵌 Tomcat 线程与连接队列参数；下一步在里程碑 4 补齐 `docker-compose.yml` 一键编排与 Linux 排错。
+- [ ] **E08【已跟练，继续验收】Tomcat、Fat JAR 与 Docker/Linux 部署**：已用 `spring-boot-maven-plugin` 产出可执行 Fat JAR 并配置内嵌 Tomcat 线程参数；已编写 `Dockerfile` 与 `docker-compose.yml`（一键编排 MySQL 8.4 自动初始化表 + Redis 7 + RabbitMQ 3 + Java 应用，全配 `healthcheck` 与 `service_healthy` 依赖），实测 `docker compose up -d --build`、`ps`、`logs`、`8081` 端口 10 接口 Swagger 与 `down` 清理通过。
 - [ ] **E09【已跟练，继续验收】OpenAPI 接口文档与技术交付文档**：已引入适配 Boot 4 的 `springdoc-openapi-starter-webmvc-ui 3.1.1` 并放行白名单，浏览器打开 Swagger UI 自动呈现全部 8 个在线接口（OAS 3.1）；《系统架构与接口设计文档》留待里程碑 4 完善。
 - [ ] **E10【待学】Git 协作基本流程**：在练习分支完成一项修改，检查 diff，处理一次受控合并冲突；会区分工作区/暂存区/提交并保留有意义记录，不盲目回退未提交成果。
 
@@ -97,16 +97,16 @@ J07—J10作为沿途巩固项，不要求全部重新验收后才继续当前We
 - [ ] **R01【已跟练，继续验收】Redis 基础数据结构与 Spring 接入**：已使用 Docker 启动本机 `ops-redis`（`redis:7`）并通过 `redis-cli ping` 验证，在项目接入 `spring-boot-starter-data-redis` 与 `StringRedisTemplate`，完成 JSON 序列化、超时配置与 TTL 实测。
 - [ ] **R02【已跟练，继续验收】设备与工单 Cache-Aside 缓存**：已在 `DeviceQueryService` 与 `DatabaseTicketQueryService` 落地 `device:enabled:list` 和 `ticket:detail:{id}` 读缓存，配置 300–360s 随机 TTL 防雪崩、`"NULL"` 60s 空值缓存防穿透，并在 `assign`/`resolve`/`close` 成功后主动删除详情缓存（控制台与 `redis-cli` 全链路实测通过）。
 - [ ] **R03【已跟练，继续验收】JWT 登录态、创建幂等防重与限流**：已落地 `JwtUtil` + `AuthController`（`/api/v1/auth/login` & `/logout`）+ `JwtAuthenticationFilter` + `STATELESS` 无状态认证与 Redis 登出黑名单（`auth:jwt:blacklist:{jti}` 按剩余寿命设 TTL，实测登出后旧 Token 返回 401）；已在 `POST /api/v1/tickets` 落地 `X-Request-Id` + `setIfAbsent` 60s 防重幂等（`201/409` 实测通过）；简易频控限流按需补充。
-- [ ] **R04【待学】分布式锁对比与缓存压测验证**：已对照梳理 Redisson 分布式锁与本项目数据库 `expectedVersion` 乐观锁的适用边界；JMeter/Wrk 缓存前后工单详情查询 QPS 与耗时对比压测留待里程碑 4 实测。
+- [ ] **R04【已跟练，继续验收】分布式锁对比与缓存压测验证**：已对照梳理 Redisson 分布式锁与本项目数据库 `expectedVersion` 乐观锁的适用边界；在本机 20 并发 × 1,000 次 `GET /api/v1/tickets/5` 实测开启 Redis 缓存（`2246.8 req/s` / `8.48 ms`）对比直查 MySQL（`2143.8 req/s` / `8.86 ms`），并结合 InnoDB Buffer Pool 与高并发护库场景如实归因。
 
 ## M：RabbitMQ 异步解耦与死信延迟（M2）
 
 围绕事件通知解耦与工单 SLA 超时升级场景落地 RabbitMQ，同时为二期独立 Python Agent 订阅工单事件预留标准消息通道。
 
-- [ ] **M01【待学】RabbitMQ 核心模型与 Spring AMQP 接入**：理解 Producer/Exchange（Direct/Topic）/Queue/Binding/Consumer，通过 Docker 启动 RabbitMQ（含管理控制台）并接入 `spring-boot-starter-amqp` 跑通消息收发。
-- [ ] **M02【待学】事务提交后异步通知解耦**：工单创建、派单、解决、关闭通过 `@TransactionalEventListener(phase = AFTER_COMMIT)` 发布事件到 RabbitMQ，验证事务回滚时不误发消息；消费者异步写入站内通知/模拟告警，并预留标准事件格式供后续服务订阅。
-- [ ] **M03【待学】TTL 与死信队列（DLX）实现 SLA 超时告警**：新建工单发送带 TTL 的延迟消息，到期路由至死信交换机与死信队列；消费者回查工单状态，若仍为 `OPEN` 则写入超时升级日志并触发告警，已派单则直接 ACK 忽略。
-- [ ] **M04【待学】消息可靠性投递与消费端幂等**：开启生产者 Publisher Confirm/Return 回调与消息持久化；消费者启用手动 ACK（`manual`）并基于 `messageId`（Redis 或去重表）实现消费幂等，验证重复投递不产生重复告警及异常重试超限落入死信表。
+- [ ] **M01【已跟练，继续验收】RabbitMQ 核心模型与 Spring AMQP 接入**：理解 Producer/Exchange/Queue/Binding/Consumer，Docker 启动 `ops-rabbitmq`（`rabbitmq:3-management`，`5672`/`15672`）并登录管理台；接入 `spring-boot-starter-amqp` 与 `RabbitMqConfig`，启动自动声明交换机与队列实测通过。
+- [ ] **M02【已跟练，继续验收】事务提交后异步通知解耦**：在 `DatabaseTicketCommandService` 补齐 `create` `@Transactional` 与 `ApplicationEventPublisher`，通过 `TicketEventPublisher` 的 `@TransactionalEventListener(phase = AFTER_COMMIT)` 发送 `ticket.*` Topic 事件，实测创建/派单异步消费且 `409` 失败绝不误发消息。
+- [ ] **M03【已跟练，继续验收】TTL 与死信队列（DLX）实现 SLA 超时告警**：声明 15s 延迟队列 `ops.ticket.sla.delay.queue` + 死信交换机 `ops.ticket.dlx.exchange` + 死信队列 `ops.ticket.sla.dlq`，实测 9 号工单 15s 未派单自动触发 `WARN 【SLA 超时告警】`，10 号工单 15s 内派单回查 MySQL 触发 `INFO 【SLA 检查通过】`。
+- [ ] **M04【已跟练，继续验收】消息可靠性投递与消费端幂等**：开启 `acknowledge-mode=manual`、`publisher-confirm-type=correlated` 与 `publisher-returns=true`；`TicketEventConsumer` 落地 `channel.basicAck(deliveryTag, false)` 手动签收，并按 `mq:notify:{messageId}` 与 `mq:sla:{messageId}` 接入 Redis 24h 消费幂等防重。
 
 ## P：沿途补充的基础与求职能力
 
