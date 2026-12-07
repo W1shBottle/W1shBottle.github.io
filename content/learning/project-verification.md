@@ -247,7 +247,7 @@ java '-Dfile.encoding=UTF-8' -cp 'target/classes;target/test-classes' cn.wishbot
 - 阅读 8 个业务类、22 个测试/Demo/练习类、pom、5 个 SQL 文件及现有文档；没有 JDBC/Boot/MyBatis/模型运行依赖。
 - 使用已配置的 Java 21 和 IDEA 自带 Maven 执行 `mvn -o package`：重新编译 8 个生产源码和 22 个测试源码，**17 tests、0 failures、0 errors、0 skipped，BUILD SUCCESS**。未新增测试，不把重复构建累计为新能力。
 - 本次没有连接/写入 MySQL，没有真实模型请求。表数据和 SQL 执行进度以学习者的聊天反馈为证；SQL 文件存在只能证明已保存语句。
-- 本次只调整文档与课程；源码、pom、SQL、data、Git index 以核验哈希检查，核验记录保留在本地。
+- 本次只调整文档与课程；源码、pom、SQL、data、Git index 以核验哈希检查，核验记录保留在本地忽略目录。
 - 当前 shell 默认仍可能指向 Java 8；本次构建仅在该进程显式选择 JDK 21，不修改系统环境或 IDEA 配置。
 
 ### 同日SQL学习补充（日结证据）

@@ -7,6 +7,7 @@
 
     <div class="learning-actions">
       <a class="learning-button learning-button-primary" href="#dashboard">查看学习进度 ↓</a>
+      <a class="learning-button" href="{{ "/learning/bagu-guide/" | relURL }}">八股资料导航 ↗</a>
       <a class="learning-button" href="{{ "/learning/checklists/" | relURL }}">技能 To-do List ↗</a>
       <a class="learning-button" href="#learning-directory">浏览课程目录</a>
       <a class="learning-button" href="{{ "/learning/project-docs/" | relURL }}">项目文档 ↗</a>
@@ -24,7 +25,7 @@
       <div><dt>{{ site.Data.learning_dashboard.stats.total }} 项必修任务</dt><dd>按实际证据逐项验收</dd></div>
       <div><dt>一个项目</dt><dd>设备运维工单平台</dd></div>
     </dl>
-  <p>统一按第 1–17 周推进纯 Java 后端与主流中间件（当前处于第 14 周 A2 工程收口），二期再以独立 Python 服务拓展 Agent；每项均以实际验收为准。</p><a class="route-schedule" href="/learning/schedule/">查看阶段学习计划 →</a></section>
+  <p>纯 Java 后端 4 大里程碑（A1/A2/M1 Redis/M2 RabbitMQ）已全线收官，当前聚焦力扣、八股与实习求职冲刺，二期再以独立 Python 服务拓展 Agent；每项均以实际验收为准。</p><a class="route-schedule" href="/learning/schedule/">查看阶段计划与求职冲刺 →</a></section>
   {{ with .Content }}<details class="learning-context"><summary>学习计划说明与已归档进度</summary><div class="single-content learning-overview">{{ . }}</div></details>{{ end }}
 
   {{ $pages := .RegularPages.ByWeight }}

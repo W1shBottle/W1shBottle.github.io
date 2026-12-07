@@ -28,6 +28,7 @@
 | [工程收口与中间件交付](/learning/testing-delivery/) | 第 14–17 周：A2 收口、Redis、RabbitMQ、并发测试与部署交付 |
 | [投递与面试](/learning/spring-applications/) | 岗位核对、能力证据表达与求职节奏 |
 | [资料与排错](/learning/resources/) | 按阶段查官方文档与常见故障定位 |
+| [八股一站式资料导航](/learning/bagu-guide/) | 按面试优先级直达小林/二哥/JavaGuide/面试鸭高频章节与自测题 |
 | [技能 To-do List 与验收模板](/learning/checklists/) | 分阶段技术栈、主线 46 项与后置/按需 5 项验收状态 |
 | [数据接口约定](/learning/contracts/) | 四表结构、最小接口、角色归属与演进边界 |
 

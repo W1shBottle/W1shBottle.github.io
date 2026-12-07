@@ -27,7 +27,7 @@ OUTPUT = ROOT / "static" / "learning" / "downloads"
 SITE = "https://wishbottle.cn"
 ZIP_NAME = "java-internship-self-study.zip"
 ZIP_URL = SITE + "/learning/downloads/" + ZIP_NAME
-EXPECTED_CHAPTERS = 14
+EXPECTED_CHAPTERS = 15
 MARKDOWN_LINK = re.compile(r"(?P<before>\]\()(?P<url>[^\s)]+)(?P<after>\))")
 PRIVATE_TEXT = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:[/\\]|file://[^\s`<>\"']|续费|codex", re.I)
 
