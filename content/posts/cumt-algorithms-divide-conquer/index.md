@@ -2,7 +2,7 @@
 title: "cumt算法设计与分析期末考速通笔记（2）｜递归与分治"
 description: "递归与分治考点：汉诺塔、二分查找及真题变式、归并排序、随机/确定性线性选择与金块问题。"
 date: 2026-11-02T15:15:00+08:00
-lastmod: 2026-12-07T23:35:00+08:00
+lastmod: 2026-12-09T15:50:00+08:00
 draft: false
 tags: ["CUMT", "算法设计与分析", "期末复习", "分治"]
 math: true
@@ -134,26 +134,27 @@ $$
 
 “放到结果末尾”指接在已经排好的部分后面。结果从空开始增长，不是把小数放到最终数组的最后一个位置。
 
-### 伪代码（`{ }` 考场版）
+### 伪代码（`{ }` 考场下标版）
 
 ```c
-MergeSort(A) {
-    if (A.length <= 1) { return A; }             // 剩 1 个数天然有序
-    mid = A.length / 2;
-    L = MergeSort(A 的左半部分);
-    R = MergeSort(A 的右半部分);
-    return Merge(L, R);
+// B[1..n] 为全局辅助数组（覆盖写入，无需提前清零）
+void MergeSort(A, int l, int r) {
+    if (l >= r) { return; }                  // l==r 剩 1 个数天然有序；>= 顺手防呆空区间
+    int mid = (l + r) / 2;
+    MergeSort(A, l, mid);                    // 递归排左半边
+    MergeSort(A, mid + 1, r);                // 递归排右半边
+    Merge(A, l, mid, r);                     // 合并左右两半
 }
 
-Merge(L, R) {
-    i = 0; j = 0; res = [];
-    while (i < L.length && j < R.length) {
-        if (L[i] <= R[j]) { 把 L[i] 放入 res; i++; }
-        else              { 把 R[j] 放入 res; j++; }
+void Merge(A, int l, int mid, int r) {
+    int i = l, j = mid + 1, k = l;           // i 指左半起点，j 指右半起点
+    while (i <= mid && j <= r) {
+        if (A[i] <= A[j]) { B[k++] = A[i++]; }
+        else              { B[k++] = A[j++]; }
     }
-    把 L 剩余元素依次放入 res;
-    把 R 剩余元素依次放入 res;
-    return res;
+    while (i <= mid) { B[k++] = A[i++]; }    // 抄完左半剩余尾巴
+    while (j <= r)   { B[k++] = A[j++]; }    // 抄完右半剩余尾巴
+    将 B[l..r] 拷回 A[l..r];                 // 必写！否则上层拿不到排好序的 A
 }
 ```
 
@@ -191,24 +192,30 @@ G与E正好3个，返回[9,8,7]。
 
 基准可以随机选取。不同基准影响步数，不改变正确选择规则的答案。
 
-### 伪代码
+### 伪代码（`{ }` 考场版）
 
-约定0≤k≤长度(A)，重复元素也计入名额，数组加号表示拼接。
+约定0≤k≤长度(A)，重复元素也计入名额。
 
-```text
-TopK(A,k)：
-    如果k=0：返回[]
-    如果k=长度(A)：返回A
-    从A中等概率随机选择pivot
-    G=大于pivot的元素
-    E=等于pivot的元素
-    L=小于pivot的元素
-    如果k≤长度(G)：
-        返回TopK(G,k)
-    如果k≤长度(G)+长度(E)：
-        返回G加上E中任取的k-长度(G)个元素
-    返回G+E+TopK(L,k-长度(G)-长度(E))
+```c
+TopK(S, k) {
+    if (k <= 0) { return 空集; }
+    if (|S| <= k) { return S; }
+    在 S 中随机选一个基准 pivot;
+    遍历 S，三路划分为：
+        G = { x ∈ S | x > pivot };   // 大于基准
+        E = { x ∈ S | x == pivot };  // 等于基准
+        L = { x ∈ S | x < pivot };   // 小于基准
+    if (|G| >= k) {
+        return TopK(G, k);                          // 全在 G 里
+    } else if (|G| + |E| >= k) {
+        return G ∪ (从 E 中任取 k - |G| 个);        // G 全要 + E 补够
+    } else {
+        return G ∪ E ∪ TopK(L, k - |G| - |E|);      // G、E 全要 + 去 L 找剩下的
+    }
+}
 ```
+
+**一句话对比归并排序**：归并排序**两边都递归**（$2T(n/2)+n \Rightarrow O(n\log n)$）；随机线性选择每轮划分后**只递归其中一边**（$T(cn)+n \Rightarrow O(n)$），所以平均为线性。若题目要求**最坏情况**也是 $O(n)$，把“随机选 `pivot`”换成**五元素分组求中位数的中位数**即可。
 
 若在[7,2,9,4,6,1,8]中选6为基准，G=[7,9,8]、E=[6]、L=[2,4,1]。找前5大时，先保留G和E的4个，再在L中找最大的1个，结果为[7,9,8,6,4]。
 
@@ -357,3 +364,36 @@ T(n)&=\frac n2+2\left(\frac n2-1\right)\\
 $$
 
 **高频避坑：时间上限是 $O(n)$，不是 $O(\log n)$！** 只有“每次扔掉一半、只递归一侧”的二分搜索才是 $O(\log n)$；金块问题**左右两半都要递归**，套主定理 $T(n)=2T(n/2)+2$（$a=2, b=2, d=0 \Rightarrow a > b^d$）得 $n^{\log_2 2} = n \Rightarrow \mathbf{O(n)}$。上述精确比较次数依赖n是2的幂以及伪代码的两元素终止方式；其他n按实际拆分计算，仍为O(n)（例如n=6均分为3+3时比较8次）。
+
+## 8 天平找轻假币（分治真题变式）
+
+### 题意与策略
+
+现有 $n$ 枚硬币（含 1 枚较轻的假币）和一杆天平，设计分治算法找出假币：
+- **只剩 1 枚**（`l == r`）：直接就是假币；
+- **当前为偶数枚**：均分成左右两堆上天平，假币必在**较轻的那一堆**，只递归该堆；
+- **当前为奇数枚**：先留出最后 1 枚 `A[r]`，将剩下偶数枚均分两堆上天平；若两边**一样重**，留出的 `A[r]` 就是假币；否则去较轻的那一堆继续递归。
+
+### `{ }` 考场伪代码与复杂度
+
+```c
+int FindFake(A, int l, int r) {
+    if (l == r) { return l; }                       // 只剩 1 枚，即为假币
+    int len = r - l + 1;
+    if (len % 2 == 1) {                             // 奇数枚：留出 A[r]
+        int mid = (l + r - 1) / 2;
+        用天平称 左堆 A[l..mid] 与 右堆 A[mid+1..r-1];
+        if (左堆 == 右堆)     { return r; }          // 一样重，留出的是假币
+        else if (左堆 < 右堆) { return FindFake(A, l, mid); }
+        else                  { return FindFake(A, mid + 1, r - 1); }
+    } else {                                        // 偶数枚：直接平分两堆
+        int mid = (l + r) / 2;
+        用天平称 左堆 A[l..mid] 与 右堆 A[mid+1..r];
+        if (左堆 < 右堆)      { return FindFake(A, l, mid); }
+        else                  { return FindFake(A, mid + 1, r); }
+    }
+}
+// 主函数调用：FindFake(A, 1, n);
+```
+
+- **最坏时间复杂度**：每次称重耗时 $O(1)$，规模减半且只递归一侧，$T(n)=T(n/2)+1$，由主定理（$a=1, b=2, d=0 \Rightarrow a=b^d$）得 **$O(\log n)$**。（若三分天平，递推 $T(n)=T(n/3)+1$，同属 $O(\log n)$。）
