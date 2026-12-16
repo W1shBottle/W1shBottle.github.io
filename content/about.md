@@ -23,12 +23,12 @@ summary: "你好，我是许愿瓶（WishBottle），中国矿业大学软件工
   <div>
     <span class="about-focus-num mono">02</span>
     <h3>已归档项目 · 后端实践</h3>
-    <p>「设备运维工单平台」纯 Java 后端（Spring Boot / MyBatis / MySQL / Redis / RabbitMQ / Docker）已于 2026 年 12 月收官并开源至 GitHub，保留文档与时间线供复盘。</p>
+    <p>「设备运维工单平台」纯 Java 后端（Spring Boot / MyBatis / MySQL / Redis / RabbitMQ / Docker）已于 2026 年 12 月收官并开源至 GitHub，保留项目文档与系列笔记供复盘。</p>
   </div>
   <div>
     <span class="about-focus-num mono">03</span>
     <h3>公开记录节奏</h3>
-    <p>备考期间降低更新频率，过往项目验收快照、时间线与资料索引完整留存于<a href="/learning/">学习归档</a>与<a href="/posts/">系列笔记</a>。</p>
+    <p>备考期间降低更新频率，过往项目文档、课程资料与系列笔记完整留存于<a href="/learning/">学习归档</a>与<a href="/posts/">系列笔记</a>。</p>
   </div>
 </section>
 

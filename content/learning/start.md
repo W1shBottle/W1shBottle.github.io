@@ -59,4 +59,4 @@
 
 ## 离线阅读与准备
 
-可打开[连续阅读版](/learning/downloads/reader.html)，或[下载完整自学包](/learning/downloads/java-internship-self-study.zip)后解压，用浏览器打开 `reader.html`；包内 Markdown 可独立阅读与记录。实际逐日进度以[学习看板与时间线](/learning/#progress)为准。
+可打开[连续阅读版](/learning/downloads/reader.html)，或[下载完整自学包](/learning/downloads/java-internship-self-study.zip)后解压，用浏览器打开 `reader.html`；包内 Markdown 可独立阅读与记录。历史开发复盘详见[项目文档](/learning/project-docs/)与[系列笔记](/series/)。

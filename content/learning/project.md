@@ -8,7 +8,7 @@
   "lastmod": "2026-12-16T00:00:00+08:00"
 }
 
-> **2026-12-16 归档说明**：本项目纯 Java 后端主体已于 2026-12-04 收官并开源至 GitHub（`ops-ticket-backend`）；现阶段重心已切换为**考研复习备考**，本页作为项目归档说明留存，具体代码现状与验收记录请配合[项目文档](/learning/project-docs/)和[学习时间线](/learning/#progress)阅读。
+> **2026-12-16 归档说明**：本项目纯 Java 后端主体已于 2026-12-04 收官并开源至 GitHub（`ops-ticket-backend`）；现阶段重心已切换为**考研复习备考**，本页作为项目归档说明留存，具体实现与验收记录请配合[项目文档](/learning/project-docs/)和[系列笔记](/series/)阅读。
 
 更新于 2026-12-04。项目统一采用 **Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4 / Redis / RabbitMQ**，专注打造贴近设备/工业软件与互联网后台真实场景的纯 Java 后端系统；不采用 Spring AI，AI / Agent 能力留待二期以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。
 
