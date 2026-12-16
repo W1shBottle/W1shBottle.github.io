@@ -5,14 +5,14 @@
   "weight": 15,
   "group": "start",
   "draft": false,
-  "lastmod": "2026-12-04T00:00:00+08:00"
+  "lastmod": "2026-12-16T00:00:00+08:00"
 }
 
-> 本页说明项目整体路线；具体代码现状与验收记录请配合[项目文档](/learning/project-docs/)和[学习时间线](/learning/#progress)阅读。计划中的能力不代表已经实现或掌握。
+> **2026-12-16 归档说明**：本项目纯 Java 后端主体已于 2026-12-04 收官并开源至 GitHub（`ops-ticket-backend`）；现阶段重心已切换为**考研复习备考**，本页作为项目归档说明留存，具体代码现状与验收记录请配合[项目文档](/learning/project-docs/)和[学习时间线](/learning/#progress)阅读。
 
 更新于 2026-12-04。项目统一采用 **Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4 / Redis / RabbitMQ**，专注打造贴近设备/工业软件与互联网后台真实场景的纯 Java 后端系统；不采用 Spring AI，AI / Agent 能力留待二期以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。
 
-## 当前实测进展（2026-12-04 · 纯 Java 后端全线收官）
+## 归档实测成果（2026-12-04 纯 Java 后端收官 · 2026-12-16 归档）
 
 - **A1 核心业务 & A2 工程化（里程碑 1 已通关）**：真实 MySQL 四态闭环、标准 8 子包分层、3 条联合索引 `EXPLAIN` 实测、`LoginUser` + `@AuthenticationPrincipal`、`@Valid`、`Result<T>`、`RequestIdFilter` + MDC、SpringDoc OpenAPI 3 在线文档（10 接口）、可执行 Fat JAR 与内嵌 Tomcat 参数、`TicketMapper.xml` 动态分页、`GET /api/v1/devices`、`expectedVersion` 乐观锁（`409`）与审计日志事务回滚均已实测通过。
 - **M1 Redis 缓存与幂等（里程碑 2 已通关）**：设备列表与工单详情 Cache-Aside（随机 TTL + 60s `"NULL"` 防穿透 + 写后删缓存）、创建工单 `X-Request-Id` SETNX 防重幂等（`201/409`）、JWT 无状态登录 + Redis 登出黑名单（`200/401`），并完成 20 并发×1000 次本机缓存对比压测（`2246.8` vs `2143.8 req/s`）。

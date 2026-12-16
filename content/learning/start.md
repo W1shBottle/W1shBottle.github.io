@@ -5,10 +5,12 @@
   "weight": 10,
   "group": "start",
   "draft": false,
-  "lastmod": "2026-12-04T00:00:00+08:00"
+  "lastmod": "2026-12-16T00:00:00+08:00"
 }
 
-更新于 2026-12-04（**纯 Java 后端 4 大里程碑已全线收官，切换为里程碑驱动的求职冲刺**）。围绕同一个**设备运维工单平台**，基于 **Java 21 / Spring Boot / MyBatis / MySQL / Redis / RabbitMQ** 完成 **A1 → A2 → M1 Redis（R01–R04）→ M2 RabbitMQ（M01–M04）**，不采用 Spring AI；AI / Agent 能力留待二期直接以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。完整阶段清单与求职冲刺见[阶段计划](/learning/schedule/)与[技能清单](/learning/checklists/)。
+> **2026-12-16 归档说明**：现已切换为**考研复习备考**阶段，本自学路线与项目资料作为历史完整记录归档留存，暂缓求职冲刺与二期拓展。
+
+更新于 2026-12-16（纯 Java 后端 4 大里程碑已于 2026-12-04 收官并开源）。围绕同一个**设备运维工单平台**，基于 **Java 21 / Spring Boot / MyBatis / MySQL / Redis / RabbitMQ** 完成 **A1 → A2 → M1 Redis（R01–R04）→ M2 RabbitMQ（M01–M04）**，不采用 Spring AI；AI / Agent 能力留待后续按需以独立 **Python（FastAPI + LangGraph）** 服务对接本项目。完整阶段记录见[历史阶段计划](/learning/schedule/)与[技能清单快照](/learning/checklists/)。
 
 全站与本地保留 **第 1–17 周** 统一阶段编号作历史材料索引，**不再设固定每日小时数或按周卡死日程**，完全按可验收的最小里程碑推进。课后答案是局部参考，不把看过或生成的代码计为已掌握。
 
@@ -34,11 +36,11 @@
 
 项目目录：`JavaProject`，包名 `cn.wishbottle.opsticket`，已清理早期控制台/文件演示代码并按标准 8 子包（`config`/`controller`/`domain`/`dto`/`exception`/`mapper`/`repository`/`service`）组织。
 
-## 当前接续点（2026-12-04 · 纯 Java 后端收官）
+## 归档快照（2026-12-04 收官 · 2026-12-16 归档）
 
-- **4 大里程碑已全线通关**：除 A1/A2 核心业务与工程规范外，12 月 3 日至 4 日已连续打通 **M1 Redis**（Cache-Aside 防雪崩/穿透/写后删缓存、`X-Request-Id` SETNX 幂等、JWT 无状态登录 + Redis 登出黑名单）、**M2 RabbitMQ**（`AFTER_COMMIT` 异步通知、TTL+DLX 15 秒未派单 SLA 超时告警、手动 ACK + Redis `messageId` 消费幂等）以及 **M4 质量与交付**（50 线程并发乐观锁测试 5/5 全绿、20 并发×1000 次缓存对比压测、`Dockerfile` + `docker-compose.yml` 四容器一键编排与 `8081` 端口 10 接口验收）。
-- **主线验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练待巩固增至 **35 项**（新增 `R01–R04`/`M01–M04`/`E06`），待学 **5 项**。
-- **下一步（转入纯求职冲刺）**：已完成项目本地 Git 提交与旧代码清理，现聚焦项目开源门面与 10 道深度防追问、`E10` Git 冲突实操、核心八股（MySQL/Spring/Redis/MQ/JUC/JVM/计网）、力扣 Hot 100 高频 40 题 Java 盲敲、1 页纸简历与杭州 Java 后端日常实习分批投递；二期独立 Python Agent（`O02–O04`）留待实习落定后按需拓展。
+- **4 大里程碑已全线通关并开源**：除 A1/A2 核心业务与工程规范外，12 月 3 日至 4 日已连续打通 **M1 Redis**（Cache-Aside 防雪崩/穿透/写后删缓存、`X-Request-Id` SETNX 幂等、JWT 无状态登录 + Redis 登出黑名单）、**M2 RabbitMQ**（`AFTER_COMMIT` 异步通知、TTL+DLX 15 秒未派单 SLA 超时告警、手动 ACK + Redis `messageId` 消费幂等）以及 **M4 质量与交付**（50 线程并发乐观锁测试 5/5 全绿、20 并发×1000 次缓存对比压测、`Dockerfile` + `docker-compose.yml` 四容器一键编排与 `8081` 端口 10 接口验收），并已整理发布至 GitHub 仓库 `ops-ticket-backend`。
+- **主线验收口径**：主线 46 项中已正式验收保持 **6 项（`J01–J06`）**，跟练实操 **35 项**（含 `R01–R04`/`M01–M04`/`E06`），留存 **5 项**。
+- **阶段切换说明**：2026-12-16 起重心切换为考研复习备考，原求职冲刺与二期独立 Python Agent 规划同步暂缓归档。
 
 ## 纯 Java 后端核心交付边界
 

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha256": "026e8cc1a88fd80371082ddbd130a619873aa943b6bb7daecc0e44344ca85ee0",
-  "updated": "2026-12-04",
+  "source_sha256": "a9b5ca08e33708182494cb00a5d9c9228ece9fdbb3dc010b76c3380218ebe782",
+  "updated": "2026-12-16",
   "project": "设备运维工单",
-  "stage": "纯 Java 后端 4 大里程碑（A1/A2/M1 Redis/M2 RabbitMQ/并发压测与 Docker Compose）已全线通关收官，转入算法、八股与实习投递冲刺",
+  "stage": "已归档 · 当前重心已切换为考研复习备考；设备运维工单纯 Java 后端 4 大里程碑与 23 篇笔记完整保留供回看",
   "current_group": "practice",
   "focus_tasks": [
     {
@@ -28,8 +28,8 @@
       "description": "用 5—8 分钟脱稿讲清业务、权限隔离、事务回滚、Redis/RabbitMQ 设计与至少一个真实故障排查；完成 MySQL/Redis/RabbitMQ/JUC/JVM 核心笔记并按节奏准备投递。"
     }
   ],
-  "next": "完成 JavaProject 本地 Git 完整提交存档，转入力扣 Hot 100、八股核心原理、5–8 分钟项目脱稿表达与杭州 Java 后端日常实习投递准备。",
-  "note": "/posts/ops-ticket-20261204/",
+  "next": "现阶段专注考研数学、英语、专业课与政治复习；本学习看板与项目资料进入只读归档状态，待备考告一段落后按需重启新方向。",
+  "note": null,
   "stats": {
     "accepted": 6,
     "practicing": 35,

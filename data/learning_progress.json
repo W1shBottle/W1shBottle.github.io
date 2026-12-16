@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-04",
-  "stage": "纯 Java 后端 4 大里程碑（A1/A2/M1 Redis/M2 RabbitMQ/并发压测与 Docker Compose）已全线通关收官，转入算法、八股与实习投递冲刺",
+  "updated": "2026-12-16",
+  "stage": "已归档 · 当前重心已切换为考研复习备考；设备运维工单纯 Java 后端 4 大里程碑与 23 篇笔记完整保留供回看",
   "projects": {
     "ops-ticket": "设备运维工单"
   },
@@ -255,6 +255,16 @@
       "verification": "本人全部手写并实测通过：Redis 缓存/空值/删缓存/幂等 201-409 与 JWT 登录/登出黑名单 200-401；RabbitMQ 异步通知与 409 不误发、9 号单 15s 超时告警与 10 号单 15s 内派单检查通过；DatabaseTicketTransactionTest 5/5 全绿（含 50 线程并发抢单严格 1 成功 49 冲突、version=1、logCount=1）与 TicketTest 6/6 全绿；本机 20 并发×1000 次压测实测缓存 2246.8 req/s (8.48ms) vs 直查 MySQL 2143.8 req/s (8.86ms)；docker compose up -d --build 四容器全绿健康并在 8081 端口验证 10 个 Swagger 接口，docker compose down 5/5 清理完毕。主线 46 项中已验收保持 6 项（J01–J06），跟练中由 26 增至 35 项（新增 R01–R04、M01–M04、E06），待学 5 项。",
       "next": "完成 JavaProject 本地 Git 完整提交存档，转入力扣 Hot 100、八股核心原理、5–8 分钟项目脱稿表达与杭州 Java 后端日常实习投递准备。",
       "note": "/posts/ops-ticket-20261204/"
+    },
+    {
+      "date": "2026-12-16",
+      "project": "ops-ticket",
+      "kind": "plan-update",
+      "status": "in-progress",
+      "title": "切换为考研复习备考，Java 项目与学习看板正式归档",
+      "summary": "即日起将主要精力切换为考研系统复习，博客暂缓新项目迭代与实习求职冲刺；「设备运维工单平台」纯 Java 后端 4 大里程碑（已开源至 GitHub）与 23 篇系列笔记、验收快照、项目文档及八股资料导航完整归档留存。",
+      "verification": "纯 Java 后端代码已清理并通过 11 项 JUnit 测试（TicketTest 6/6、DatabaseTicketTransactionTest 5/5）且推送至 GitHub（ops-ticket-backend）；主线 46 项清单保持 6 项正式验收（J01–J06）与 35 项跟练实操快照不变，不凭阶段切换虚构验收数。",
+      "next": "现阶段专注考研数学、英语、专业课与政治复习；本学习看板与项目资料进入只读归档状态，待备考告一段落后按需重启新方向。"
     }
   ],
   "current_project": "ops-ticket"

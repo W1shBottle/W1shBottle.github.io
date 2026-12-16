@@ -20,7 +20,10 @@ code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;background:#e
 <body id="top"><div class="layout"><aside><div class="brand">Java 后端项目学习计划</div><div class="sidebar-note">第 1–17 周统一路线<br>A1 → A2 → M1 Redis → M2 RabbitMQ</div><a class="site-return" href="https://wishbottle.cn/learning/">返回博客学习板块 ↗</a><nav aria-label="章节目录"><ul><li><a href="#chapter-start">Java 后端项目自学路线</a></li><li><a href="#chapter-project">设备运维工单平台项目说明</a></li><li><a href="#chapter-schedule">Java 设备运维工单后端阶段学习计划</a></li><li><a href="#chapter-first-ticket">第 01 课 工单对象与封装</a></li><li><a href="#chapter-java-sql">第 1 至 6 周 Java 与数据库</a></li><li><a href="#chapter-web-security">第 7 至 13 周 Web 接口与登录权限</a></li><li><a href="#chapter-testing-delivery">第 14 至 17 周 工程收口、Redis、RabbitMQ 与交付</a></li><li><a href="#chapter-spring-applications">2027年日常与暑期实习投递准备</a></li><li><a href="#chapter-resources">资料索引与排错手册</a></li><li><a href="#chapter-bagu-guide">Java 后端八股一站式资料导航</a></li><li><a href="#chapter-checklists">技能 To-do List 与验收记录</a></li><li><a href="#chapter-contracts">设备工单的数据与接口约定</a></li><li><a href="#chapter-answers-java-sql">第 1 至 6 周自测答案与关键示例</a></li><li><a href="#chapter-answers-web-security">第7至13周自测答案与关键实现提示</a></li><li><a href="#chapter-answers-testing-delivery">第14至20周 自测答案与排错示例</a></li></ul></nav><details><summary>按周查找（第 1–17 周）</summary><nav aria-label="按周目录"><ul><li><a href="#chapter-java-sql-第-1-周-创建一个始终合法的工单对象">第 1 周 创建一个始终合法的工单对象</a></li><li><a href="#chapter-java-sql-第-2-周-管理多张工单并保存到文件">第 2 周 管理多张工单并保存到文件</a></li><li><a href="#chapter-java-sql-第-3-周-拆分职责并用-maven-构建">第 3 周 拆分职责并用 Maven 构建</a></li><li><a href="#chapter-java-sql-第-4-周-建立用户-设备与工单三张表">第 4 周 建立用户 设备与工单三张表</a></li><li><a href="#chapter-java-sql-第-5-周-关联-统计-事务与索引">第 5 周 关联 统计 事务与索引</a></li><li><a href="#chapter-java-sql-第-6-周-用-jdbc-连接-java-与数据库">第 6 周 用 JDBC 连接 Java 与数据库</a></li><li><a href="#chapter-web-security-第7周-建立http接口">第7周 建立HTTP接口</a></li><li><a href="#chapter-web-security-第8周-用mybatis连接数据库">第8周 用MyBatis连接数据库</a></li><li><a href="#chapter-web-security-第9周-实现业务流转和事务">第9周 实现业务流转和事务</a></li><li><a href="#chapter-web-security-第10周-校验参数和分页评论">第10周 校验参数和分页评论</a></li><li><a href="#chapter-web-security-第11周-做一个能够演示的页面">第11周 做一个能够演示的页面</a></li><li><a href="#chapter-web-security-第12周-登录退出与会话">第12周 登录退出与会话</a></li><li><a href="#chapter-web-security-第13周-限制资源范围和业务操作">第13周 限制资源范围和业务操作</a></li><li><a href="#chapter-testing-delivery-第-14-周-a2-工程规范收口与索引优化">第 14 周 A2 工程规范收口与索引优化</a></li><li><a href="#chapter-testing-delivery-第-15-周-m1-redis-缓存jwt-与防重幂等">第 15 周 M1 Redis 缓存、JWT 与防重幂等</a></li><li><a href="#chapter-testing-delivery-第-16-周-m2-rabbitmq-异步通知与死信队列-sla-超时告警">第 16 周 M2 RabbitMQ 异步通知与死信队列 SLA 超时告警</a></li><li><a href="#chapter-testing-delivery-第-17-周-并发测试docker-部署压测与面试交付">第 17 周 并发测试、Docker 部署、压测与面试交付</a></li></ul></nav></details><p class="sidebar-note">Ctrl+F 查找 · Ctrl+P 打印<br>保存这一份 HTML 即可离线阅读<br>正文无需加载外部资源</p></aside>
 <main><header class="hero"><div class="eyebrow">WISHBOTTLE / 学习板块</div><h1>Java 后端项目学习计划</h1><p>围绕同一个 Java / Spring Boot / MyBatis / MySQL / Redis / RabbitMQ 设备运维工单项目，统一按第 1–17 周完成企业级后端工程与中间件闭环（二期独立 Python Agent 后置）。</p><div class="meta"><span>第 1–17 周</span><span>51 项技能清单（46 主线）</span><span>14 篇课程与参考资料</span><span>按实际进度验收</span></div><a class="download" href="https://wishbottle.cn/learning/downloads/java-internship-self-study.zip">下载完整自学包（HTML + Markdown）↗</a></header>
 <details class="mobile-nav"><summary>打开课程目录</summary><nav aria-label="手机章节目录"><ul><li><a href="#chapter-start">Java 后端项目自学路线</a></li><li><a href="#chapter-project">设备运维工单平台项目说明</a></li><li><a href="#chapter-schedule">Java 设备运维工单后端阶段学习计划</a></li><li><a href="#chapter-first-ticket">第 01 课 工单对象与封装</a></li><li><a href="#chapter-java-sql">第 1 至 6 周 Java 与数据库</a></li><li><a href="#chapter-web-security">第 7 至 13 周 Web 接口与登录权限</a></li><li><a href="#chapter-testing-delivery">第 14 至 17 周 工程收口、Redis、RabbitMQ 与交付</a></li><li><a href="#chapter-spring-applications">2027年日常与暑期实习投递准备</a></li><li><a href="#chapter-resources">资料索引与排错手册</a></li><li><a href="#chapter-bagu-guide">Java 后端八股一站式资料导航</a></li><li><a href="#chapter-checklists">技能 To-do List 与验收记录</a></li><li><a href="#chapter-contracts">设备工单的数据与接口约定</a></li><li><a href="#chapter-answers-java-sql">第 1 至 6 周自测答案与关键示例</a></li><li><a href="#chapter-answers-web-security">第7至13周自测答案与关键实现提示</a></li><li><a href="#chapter-answers-testing-delivery">第14至20周 自测答案与排错示例</a></li></ul></nav><details><summary>按周查找（第 1–17 周）</summary><nav aria-label="手机按周目录"><ul><li><a href="#chapter-java-sql-第-1-周-创建一个始终合法的工单对象">第 1 周 创建一个始终合法的工单对象</a></li><li><a href="#chapter-java-sql-第-2-周-管理多张工单并保存到文件">第 2 周 管理多张工单并保存到文件</a></li><li><a href="#chapter-java-sql-第-3-周-拆分职责并用-maven-构建">第 3 周 拆分职责并用 Maven 构建</a></li><li><a href="#chapter-java-sql-第-4-周-建立用户-设备与工单三张表">第 4 周 建立用户 设备与工单三张表</a></li><li><a href="#chapter-java-sql-第-5-周-关联-统计-事务与索引">第 5 周 关联 统计 事务与索引</a></li><li><a href="#chapter-java-sql-第-6-周-用-jdbc-连接-java-与数据库">第 6 周 用 JDBC 连接 Java 与数据库</a></li><li><a href="#chapter-web-security-第7周-建立http接口">第7周 建立HTTP接口</a></li><li><a href="#chapter-web-security-第8周-用mybatis连接数据库">第8周 用MyBatis连接数据库</a></li><li><a href="#chapter-web-security-第9周-实现业务流转和事务">第9周 实现业务流转和事务</a></li><li><a href="#chapter-web-security-第10周-校验参数和分页评论">第10周 校验参数和分页评论</a></li><li><a href="#chapter-web-security-第11周-做一个能够演示的页面">第11周 做一个能够演示的页面</a></li><li><a href="#chapter-web-security-第12周-登录退出与会话">第12周 登录退出与会话</a></li><li><a href="#chapter-web-security-第13周-限制资源范围和业务操作">第13周 限制资源范围和业务操作</a></li><li><a href="#chapter-testing-delivery-第-14-周-a2-工程规范收口与索引优化">第 14 周 A2 工程规范收口与索引优化</a></li><li><a href="#chapter-testing-delivery-第-15-周-m1-redis-缓存jwt-与防重幂等">第 15 周 M1 Redis 缓存、JWT 与防重幂等</a></li><li><a href="#chapter-testing-delivery-第-16-周-m2-rabbitmq-异步通知与死信队列-sla-超时告警">第 16 周 M2 RabbitMQ 异步通知与死信队列 SLA 超时告警</a></li><li><a href="#chapter-testing-delivery-第-17-周-并发测试docker-部署压测与面试交付">第 17 周 并发测试、Docker 部署、压测与面试交付</a></li></ul></nav></details></details>
-<section id="chapter-start" class="chapter"><div class="chapter-meta"><span>01 / 15</span><a href="#top">回到目录</a></div><h1>Java 后端项目自学路线</h1><p>更新于 2026-12-04（<strong>纯 Java 后端 4 大里程碑已全线收官，切换为里程碑驱动的求职冲刺</strong>）。围绕同一个<strong>设备运维工单平台</strong>，基于 <strong>Java 21 / Spring Boot / MyBatis / MySQL / Redis / RabbitMQ</strong> 完成 <strong>A1 → A2 → M1 Redis（R01–R04）→ M2 RabbitMQ（M01–M04）</strong>，不采用 Spring AI；AI / Agent 能力留待二期直接以独立 <strong>Python（FastAPI + LangGraph）</strong> 服务对接本项目。完整阶段清单与求职冲刺见<a href="#chapter-schedule">阶段计划</a>与<a href="#chapter-checklists">技能清单</a>。</p>
+<section id="chapter-start" class="chapter"><div class="chapter-meta"><span>01 / 15</span><a href="#top">回到目录</a></div><h1>Java 后端项目自学路线</h1><blockquote>
+<p><strong>2026-12-16 归档说明</strong>：现已切换为<strong>考研复习备考</strong>阶段，本自学路线与项目资料作为历史完整记录归档留存，暂缓求职冲刺与二期拓展。</p>
+</blockquote>
+<p>更新于 2026-12-16（纯 Java 后端 4 大里程碑已于 2026-12-04 收官并开源）。围绕同一个<strong>设备运维工单平台</strong>，基于 <strong>Java 21 / Spring Boot / MyBatis / MySQL / Redis / RabbitMQ</strong> 完成 <strong>A1 → A2 → M1 Redis（R01–R04）→ M2 RabbitMQ（M01–M04）</strong>，不采用 Spring AI；AI / Agent 能力留待后续按需以独立 <strong>Python（FastAPI + LangGraph）</strong> 服务对接本项目。完整阶段记录见<a href="#chapter-schedule">历史阶段计划</a>与<a href="#chapter-checklists">技能清单快照</a>。</p>
 <p>全站与本地保留 <strong>第 1–17 周</strong> 统一阶段编号作历史材料索引，<strong>不再设固定每日小时数或按周卡死日程</strong>，完全按可验收的最小里程碑推进。课后答案是局部参考，不把看过或生成的代码计为已掌握。</p>
 <h2 id="chapter-start-路线总览">路线总览</h2>
 <p><strong>起步（J01–J10）→ A1（数据库与 HTTP 业务闭环 S/W）→ A2（工程规范与交付 E01–E10）→ M1（Redis 缓存与幂等 R01–R04）→ M2（RabbitMQ 异步解耦与死信 M01–M04）→ 贯穿基础与面试（P01–P07，P05 按需）。</strong></p>
@@ -73,11 +76,11 @@ code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;background:#e
 </tbody>
 </table></div>
 <p>项目目录：<code>JavaProject</code>，包名 <code>cn.wishbottle.opsticket</code>，已清理早期控制台/文件演示代码并按标准 8 子包（<code>config</code>/<code>controller</code>/<code>domain</code>/<code>dto</code>/<code>exception</code>/<code>mapper</code>/<code>repository</code>/<code>service</code>）组织。</p>
-<h2 id="chapter-start-当前接续点2026-12-04-纯-java-后端收官">当前接续点（2026-12-04 · 纯 Java 后端收官）</h2>
+<h2 id="chapter-start-归档快照2026-12-04-收官-2026-12-16-归档">归档快照（2026-12-04 收官 · 2026-12-16 归档）</h2>
 <ul>
-<li><strong>4 大里程碑已全线通关</strong>：除 A1/A2 核心业务与工程规范外，12 月 3 日至 4 日已连续打通 <strong>M1 Redis</strong>（Cache-Aside 防雪崩/穿透/写后删缓存、<code>X-Request-Id</code> SETNX 幂等、JWT 无状态登录 + Redis 登出黑名单）、<strong>M2 RabbitMQ</strong>（<code>AFTER_COMMIT</code> 异步通知、TTL+DLX 15 秒未派单 SLA 超时告警、手动 ACK + Redis <code>messageId</code> 消费幂等）以及 <strong>M4 质量与交付</strong>（50 线程并发乐观锁测试 5/5 全绿、20 并发×1000 次缓存对比压测、<code>Dockerfile</code> + <code>docker-compose.yml</code> 四容器一键编排与 <code>8081</code> 端口 10 接口验收）。</li>
-<li><strong>主线验收口径</strong>：主线 46 项中已正式验收保持 <strong>6 项（<code>J01–J06</code>）</strong>，跟练待巩固增至 <strong>35 项</strong>（新增 <code>R01–R04</code>/<code>M01–M04</code>/<code>E06</code>），待学 <strong>5 项</strong>。</li>
-<li><strong>下一步（转入纯求职冲刺）</strong>：已完成项目本地 Git 提交与旧代码清理，现聚焦项目开源门面与 10 道深度防追问、<code>E10</code> Git 冲突实操、核心八股（MySQL/Spring/Redis/MQ/JUC/JVM/计网）、力扣 Hot 100 高频 40 题 Java 盲敲、1 页纸简历与杭州 Java 后端日常实习分批投递；二期独立 Python Agent（<code>O02–O04</code>）留待实习落定后按需拓展。</li>
+<li><strong>4 大里程碑已全线通关并开源</strong>：除 A1/A2 核心业务与工程规范外，12 月 3 日至 4 日已连续打通 <strong>M1 Redis</strong>（Cache-Aside 防雪崩/穿透/写后删缓存、<code>X-Request-Id</code> SETNX 幂等、JWT 无状态登录 + Redis 登出黑名单）、<strong>M2 RabbitMQ</strong>（<code>AFTER_COMMIT</code> 异步通知、TTL+DLX 15 秒未派单 SLA 超时告警、手动 ACK + Redis <code>messageId</code> 消费幂等）以及 <strong>M4 质量与交付</strong>（50 线程并发乐观锁测试 5/5 全绿、20 并发×1000 次缓存对比压测、<code>Dockerfile</code> + <code>docker-compose.yml</code> 四容器一键编排与 <code>8081</code> 端口 10 接口验收），并已整理发布至 GitHub 仓库 <code>ops-ticket-backend</code>。</li>
+<li><strong>主线验收口径</strong>：主线 46 项中已正式验收保持 <strong>6 项（<code>J01–J06</code>）</strong>，跟练实操 <strong>35 项</strong>（含 <code>R01–R04</code>/<code>M01–M04</code>/<code>E06</code>），留存 <strong>5 项</strong>。</li>
+<li><strong>阶段切换说明</strong>：2026-12-16 起重心切换为考研复习备考，原求职冲刺与二期独立 Python Agent 规划同步暂缓归档。</li>
 </ul>
 <h2 id="chapter-start-纯-java-后端核心交付边界">纯 Java 后端核心交付边界</h2>
 <p>报修人选择启用设备并填写报修 → 管理员派给启用工程师 → 该工程师提交处理说明 → 原报修人验收关闭；各角色按归属查看工单与操作流水，管理员看全部。在此之上补齐三大生产级能力：</p>
@@ -95,10 +98,10 @@ code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;background:#e
 </ol>
 <h2 id="chapter-start-离线阅读与准备">离线阅读与准备</h2>
 <p>可打开<a href="#top">连续阅读版</a>，或<a href="https://wishbottle.cn/learning/downloads/java-internship-self-study.zip" rel="noopener noreferrer">下载完整自学包</a>后解压，用浏览器打开 <code>reader.html</code>；包内 Markdown 可独立阅读与记录。实际逐日进度以<a href="https://wishbottle.cn/learning/#progress" rel="noopener noreferrer">学习看板与时间线</a>为准。</p></section><section id="chapter-project" class="chapter"><div class="chapter-meta"><span>02 / 15</span><a href="#top">回到目录</a></div><h1>设备运维工单平台项目说明</h1><blockquote>
-<p>本页说明项目整体路线；具体代码现状与验收记录请配合<a href="https://wishbottle.cn/learning/project-docs/" rel="noopener noreferrer">项目文档</a>和<a href="https://wishbottle.cn/learning/#progress" rel="noopener noreferrer">学习时间线</a>阅读。计划中的能力不代表已经实现或掌握。</p>
+<p><strong>2026-12-16 归档说明</strong>：本项目纯 Java 后端主体已于 2026-12-04 收官并开源至 GitHub（<code>ops-ticket-backend</code>）；现阶段重心已切换为<strong>考研复习备考</strong>，本页作为项目归档说明留存，具体代码现状与验收记录请配合<a href="https://wishbottle.cn/learning/project-docs/" rel="noopener noreferrer">项目文档</a>和<a href="https://wishbottle.cn/learning/#progress" rel="noopener noreferrer">学习时间线</a>阅读。</p>
 </blockquote>
 <p>更新于 2026-12-04。项目统一采用 <strong>Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4 / Redis / RabbitMQ</strong>，专注打造贴近设备/工业软件与互联网后台真实场景的纯 Java 后端系统；不采用 Spring AI，AI / Agent 能力留待二期以独立 <strong>Python（FastAPI + LangGraph）</strong> 服务对接本项目。</p>
-<h2 id="chapter-project-当前实测进展2026-12-04-纯-java-后端全线收官">当前实测进展（2026-12-04 · 纯 Java 后端全线收官）</h2>
+<h2 id="chapter-project-归档实测成果2026-12-04-纯-java-后端收官-2026-12-16-归档">归档实测成果（2026-12-04 纯 Java 后端收官 · 2026-12-16 归档）</h2>
 <ul>
 <li><strong>A1 核心业务 &amp; A2 工程化（里程碑 1 已通关）</strong>：真实 MySQL 四态闭环、标准 8 子包分层、3 条联合索引 <code>EXPLAIN</code> 实测、<code>LoginUser</code> + <code>@AuthenticationPrincipal</code>、<code>@Valid</code>、<code>Result&lt;T&gt;</code>、<code>RequestIdFilter</code> + MDC、SpringDoc OpenAPI 3 在线文档（10 接口）、可执行 Fat JAR 与内嵌 Tomcat 参数、<code>TicketMapper.xml</code> 动态分页、<code>GET /api/v1/devices</code>、<code>expectedVersion</code> 乐观锁（<code>409</code>）与审计日志事务回滚均已实测通过。</li>
 <li><strong>M1 Redis 缓存与幂等（里程碑 2 已通关）</strong>：设备列表与工单详情 Cache-Aside（随机 TTL + 60s <code>"NULL"</code> 防穿透 + 写后删缓存）、创建工单 <code>X-Request-Id</code> SETNX 防重幂等（<code>201/409</code>）、JWT 无状态登录 + Redis 登出黑名单（<code>200/401</code>），并完成 20 并发×1000 次本机缓存对比压测（<code>2246.8</code> vs <code>2143.8 req/s</code>）。</li>
@@ -179,7 +182,10 @@ code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;background:#e
 <li><strong>权限与安全护栏</strong>：所有工单读写均受 Spring Security + 三角色归属隔离 + <code>expectedVersion</code> 乐观锁保护，为后续任何外部服务或 Agent 调用提供天然防越权、防覆盖底线。</li>
 </ol>
 <h2 id="chapter-project-技术与学习方式">技术与学习方式</h2>
-<p>沿用 <strong>Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4.13</strong>，通过 Docker Compose 统一编排 <strong>Redis</strong> 与 <strong>RabbitMQ</strong>。将“AI 辅助编程”和“项目本身能力”严格分开记录；采用里程碑驱动（不设固定每日时长），按最小可验证任务推进，完整阶段与求职冲刺安排见<a href="#chapter-schedule">阶段学习计划</a>。</p></section><section id="chapter-schedule" class="chapter"><div class="chapter-meta"><span>03 / 15</span><a href="#top">回到目录</a></div><h1>Java 设备运维工单后端阶段学习计划</h1><p>更新于 2026-12-04。全站统一采用 <strong>第 1–17 周</strong> 单一阶段编号体系作为材料索引（不再区分新旧周号）；<strong>执行节奏已改为纯里程碑驱动，不再固定每日小时数或按周卡死日程</strong>，按可验收的最小任务推进。</p>
+<p>沿用 <strong>Java 21 / Spring Boot 4.1.2 / MyBatis 4.1.0 / MySQL 8.4.13</strong>，通过 Docker Compose 统一编排 <strong>Redis</strong> 与 <strong>RabbitMQ</strong>。将“AI 辅助编程”和“项目本身能力”严格分开记录；采用里程碑驱动（不设固定每日时长），按最小可验证任务推进，完整阶段与求职冲刺安排见<a href="#chapter-schedule">阶段学习计划</a>。</p></section><section id="chapter-schedule" class="chapter"><div class="chapter-meta"><span>03 / 15</span><a href="#top">回到目录</a></div><h1>Java 设备运维工单后端阶段学习计划</h1><blockquote>
+<p><strong>2026-12-16 归档说明</strong>：当前已正式转入<strong>考研复习备考</strong>阶段，本阶段计划暂停推进并完整归档留存，下方保留纯 Java 后端 4 大里程碑收官时的全部历史索引与证据。</p>
+</blockquote>
+<p>更新于 2026-12-16（原计划收官于 2026-12-04）。全站统一采用 <strong>第 1–17 周</strong> 单一阶段编号体系作为材料索引。</p>
 <p><strong>唯一主线：起步（J01–J10）→ A1（数据库与 HTTP 业务闭环 S/W）→ A2（工程规范与交付 E01–E10）→ M1（Redis 缓存与幂等 R01–R04）→ M2（RabbitMQ 异步解耦与死信 M01–M04）→ 求职冲刺与表达（P01–P07，P05 按需）。</strong></p>
 <h2 id="chapter-schedule-定稿边界与架构取舍2026-11-28">定稿边界与架构取舍（2026-11-28）</h2>
 <ul>
@@ -187,12 +193,12 @@ code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;background:#e
 <li><strong>不采用 Spring AI，二期独立 Python Agent</strong>：不在 Java 侧编写大模型调用与离线评测；未来拓展 Agent 应用方向时直接以市场主流的 <strong>Python（FastAPI + LangGraph）</strong> 另起独立服务（<code>O02–O04</code>），复用本项目的 OpenAPI 接口、JWT 权限边界、乐观锁、Redis 与 RabbitMQ，两边解耦零返工。</li>
 <li><strong>不盲目硬拆微服务</strong>：当前阶段保持高内聚单体工程，在架构文档中完整梳理设备域/工单域/通知域/AI 域的微服务拆分演进设计（<code>O01</code>），理解 Nacos、Gateway、OpenFeign 与最终一致性。完整验收口径见<a href="#chapter-checklists">技能 To-do List 与验收记录</a>。</li>
 </ul>
-<h2 id="chapter-schedule-当前进度与实测证据2026-12-04-纯-java-后端全线收官">当前进度与实测证据（2026-12-04 · 纯 Java 后端全线收官）</h2>
+<h2 id="chapter-schedule-历史收官进度与实测证据2026-12-04-收官-2026-12-16-归档">历史收官进度与实测证据（2026-12-04 收官 · 2026-12-16 归档）</h2>
 <ul>
-<li><strong>4 大里程碑（A1 / A2 / M1 Redis / M2 RabbitMQ / 并发测试与 Docker Compose 交付）已全线通关</strong>：截至 2026-12-04，已全面完成并实测 Redis Cache-Aside（随机 TTL + 60s 空值 + 写后删缓存）、<code>X-Request-Id</code> SETNX 幂等、JWT 无状态认证 + Redis 黑名单、RabbitMQ <code>AFTER_COMMIT</code> 异步通知 + TTL/DLX 15 秒未派单 SLA 超时告警 + 手动 ACK + Redis <code>messageId</code> 消费幂等、50 线程并发派单乐观锁测试（<code>DatabaseTicketTransactionTest</code> 5/5 绿）、20 并发×1000 次缓存对比压测（<code>2246.8</code> vs <code>2143.8 req/s</code>）及 <code>Dockerfile</code> + <code>docker-compose.yml</code> 四容器一键编排（<code>8081</code> 端口 10 接口 Swagger 与 <code>down</code> 清理通过）；<strong>正式转入算法、八股与实习投递冲刺</strong>。</li>
-<li><strong>验收口径</strong>：主线 46 项中已正式验收保持 <strong>6 项（<code>J01–J06</code>）</strong>，跟练待巩固增至 <strong>35 项</strong>（新增 <code>R01–R04</code>/<code>M01–M04</code>/<code>E06</code>），待学 <strong>5 项</strong>（另设 5 项按需/后置不计入分母）。</li>
+<li><strong>4 大里程碑（A1 / A2 / M1 Redis / M2 RabbitMQ / 并发测试与 Docker Compose 交付）已全线通关</strong>：截至 2026-12-04，已全面完成并实测 Redis Cache-Aside（随机 TTL + 60s 空值 + 写后删缓存）、<code>X-Request-Id</code> SETNX 幂等、JWT 无状态认证 + Redis 黑名单、RabbitMQ <code>AFTER_COMMIT</code> 异步通知 + TTL/DLX 15 秒未派单 SLA 超时告警 + 手动 ACK + Redis <code>messageId</code> 消费幂等、50 线程并发派单乐观锁测试（<code>DatabaseTicketTransactionTest</code> 5/5 绿）、20 并发×1000 次缓存对比压测（<code>2246.8</code> vs <code>2143.8 req/s</code>）及 <code>Dockerfile</code> + <code>docker-compose.yml</code> 四容器一键编排（<code>8081</code> 端口 10 接口 Swagger 与 <code>down</code> 清理通过），并已开源至 GitHub；<strong>2026-12-16 起重心切换为考研复习，求职冲刺与二期拓展同步归档暂缓</strong>。</li>
+<li><strong>验收口径</strong>：主线 46 项中已正式验收保持 <strong>6 项（<code>J01–J06</code>）</strong>，跟练实操 <strong>35 项</strong>（含 <code>R01–R04</code>/<code>M01–M04</code>/<code>E06</code>），留存 <strong>5 项</strong>（另设 5 项按需/后置不计入分母）。</li>
 </ul>
-<h2 id="chapter-schedule-统一阶段与求职冲刺总览第-117-周已收官-求职冲刺">统一阶段与求职冲刺总览（第 1–17 周已收官 → 求职冲刺）</h2>
+<h2 id="chapter-schedule-统一阶段历史总览第-117-周已收官-现已归档">统一阶段历史总览（第 1–17 周已收官 · 现已归档）</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -240,15 +246,15 @@ code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;background:#e
 <td><strong>✅ 已通关</strong>（纯 Java 后端 4 大项目里程碑于 12 月 4 日提前全线收官）</td>
 </tr>
 <tr>
-<td><strong>当前阶段（里程碑驱动）</strong></td>
-<td><strong>求职冲刺与面试表达</strong>（P01–P04 / P07 / E10）</td>
-<td>项目开源整理与 10 道深度防追问、<code>E10</code> Git 冲突实操；独立八股线打穿 MySQL / Spring / Redis / MQ / JUC / JVM / 计网核心；力扣 Hot 100 高频 40 题 Java 盲敲 + ACM 模式；1 页纸简历、模拟面试与杭州日常实习投递</td>
-<td><strong>🔥 当前全速推进</strong>（取消固定每日小时数，有空就推下一格）</td>
+<td><strong>后续延伸（已暂缓归档）</strong></td>
+<td><strong>算法、八股与求职表达</strong>（P01–P04 / P07 / E10）</td>
+<td>项目开源整理（已完成）、<a href="#chapter-bagu-guide">Java 后端八股一站式资料导航</a>、力扣 Hot 100、Git 冲突实操与模拟面试表达</td>
+<td><strong>📦 已归档暂缓</strong>（2026-12-16 起转入考研复习备考）</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>求职冲刺并行重点（P01–P07）</strong>：项目开发已收官，全部精力集中到力扣 Hot 100 高频盲敲、<a href="#chapter-bagu-guide">Java 后端八股一站式资料导航</a>（MySQL/Spring/Redis/RabbitMQ/JUC/JVM/计网核心口述复盘），以及 5–8 分钟脱稿项目表达与真实面试迭代。</p>
+<p><strong>归档说明</strong>：项目开发与开源整理已完成；力扣与<a href="#chapter-bagu-guide">Java 后端八股一站式资料导航</a>仍完整保留在站内，现阶段重心已切换为考研复习。</p>
 </blockquote>
 <h2 id="chapter-schedule-按阶段看网课与做练习">按阶段看网课与做练习</h2>
 <p>学习方式：遇到卡点再针对性看 1–2 集短视频并对照官方文档，看完立刻回到工单项目写最小变体并验证，不刷完大课再动手。</p>
@@ -1769,7 +1775,10 @@ ON ticket (reporter_id, status, created_at DESC, id DESC);
 <li><a href="#chapter-checklists">技能 To-do List 与验收记录</a>：对照主线 <code>P01–P07</code> 核对算法、八股与项目表达进度。</li>
 <li><a href="#chapter-schedule">阶段计划与求职冲刺</a>：查看纯 Java 后端全线收官状态与当前求职冲刺安排。</li>
 <li><a href="https://wishbottle.cn/learning/project-docs/" rel="noopener noreferrer">设备运维工单项目文档</a>：结合真实接口、联合索引 <code>EXPLAIN</code>、并发测试与压测数据组织面试表达。</li>
-</ul></section><section id="chapter-checklists" class="chapter"><div class="chapter-meta"><span>11 / 15</span><a href="#top">回到目录</a></div><h1>技能 To-do List 与验收记录</h1><p>更新：2026-12-04（<strong>纯 Java 后端 4 大里程碑已全线收官，正式切换为里程碑驱动的求职冲刺阶段</strong>）。主线必修保持 <strong>46 项</strong>（另设 5 项按需/后置不计入分母）：已正式验收 <strong>6 项（<code>J01–J06</code>）</strong>，跟练实操 <strong>35 项</strong>，待学 <strong>5 项（<code>E10</code>、<code>P02</code>、<code>P03</code>、<code>P04</code>、<code>P07</code>）</strong>；二期独立 Python Agent 与微服务拆分概念列为后置扩展（<code>O01–O04</code>）。此前 11-25 草案中的 Java 侧 AI 条目已归档，不再计入当前活跃看板分母。</p>
+</ul></section><section id="chapter-checklists" class="chapter"><div class="chapter-meta"><span>11 / 15</span><a href="#top">回到目录</a></div><h1>技能 To-do List 与验收记录</h1><blockquote>
+<p><strong>2026-12-16 归档说明</strong>：当前已正式转入<strong>考研复习备考</strong>阶段，本技能清单冻结为只读归档快照，原样保留收官时的真实证据计数（不因归档修改任何勾选项）。</p>
+</blockquote>
+<p>归档快照更新：2026-12-16（纯 Java 后端 4 大里程碑已于 2026-12-04 收官并开源）。主线必修保持 <strong>46 项</strong>（另设 5 项按需/后置不计入分母）：已正式验收 <strong>6 项（<code>J01–J06</code>）</strong>，跟练实操 <strong>35 项</strong>，留存待学 <strong>5 项（<code>E10</code>、<code>P02</code>、<code>P03</code>、<code>P04</code>、<code>P07</code>）</strong>；二期独立 Python Agent 与微服务拆分概念列为后置扩展（<code>O01–O04</code>）。此前 11-25 草案中的 Java 侧 AI 条目已归档，不再计入分母。</p>
 <h2 id="chapter-checklists-怎样看这份清单">怎样看这份清单</h2>
 <ul>
 <li><code>[x]</code>：这一条明确的小练习或解释已有通过记录，不代表整门技术已经熟练。</li>
@@ -1845,10 +1854,10 @@ ON ticket (reporter_id, status, created_at DESC, id DESC);
 <td>✅ 已通关（409 不误发、超时告警与消费幂等实测通过）</td>
 </tr>
 <tr>
-<td>当前冲刺</td>
+<td>后续延伸</td>
 <td>算法、核心八股与求职表达（P01–P04 / P07）</td>
-<td>力扣 Hot 100 高频 40 题盲敲、MySQL/Spring/Redis/MQ/JUC/JVM/计网核心八股、项目深度防追问与简历模拟面</td>
-<td>🔥 当前全速推进</td>
+<td>力扣 Hot 100 高频题、八股资料导航、项目深度防追问与面试表达</td>
+<td>📦 已归档暂缓（2026-12-16 起转入考研复习）</td>
 </tr>
 <tr>
 <td>二期（后置）</td>

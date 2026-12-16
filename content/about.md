@@ -1,7 +1,7 @@
 ---
 title: "个人简介"
 draft: false
-summary: "你好，我是许愿瓶（WishBottle），中国矿业大学软件工程专业在读。记录把问题想明白、把学到的做成项目的真实过程。"
+summary: "你好，我是许愿瓶（WishBottle），中国矿业大学软件工程专业在读。现阶段专注考研备考，博客同时归档过往 Java 后端实践与学习笔记。"
 ---
 
 {{< social_icons >}}
@@ -9,26 +9,26 @@ summary: "你好，我是许愿瓶（WishBottle），中国矿业大学软件工
 <div class="about-profile">
   <div class="about-bio">
     <p class="about-lead">你好，我是 <strong>许愿瓶（WishBottle）</strong>，目前就读于中国矿业大学（CUMT）软件工程专业。</p>
-    <p>这个博客是我的公开学习工作台，用来记录自己<strong>把问题想明白、把学到的做成真实项目</strong>的过程。相比抄一份看起来完美的总结，我更愿意如实留下踩过的坑、跑过的验证，以及当下还没彻底吃透的地方。</p>
-    <p>内容未必面面俱到，但每一篇笔记和进度都对应着亲手敲过、跑通、复盘过的代码。如果你正好也在学 Java 后端或探索 Agent 应用开发，欢迎交流。</p>
+    <p>这个博客是我的公开学习工作台，用来记录自己<strong>把问题想明白、把知识沉淀下来</strong>的过程。相比抄一份看起来完美的总结，我更愿意如实留下踩过的坑、跑过的验证，以及当下还没彻底吃透的地方。</p>
+    <p><strong>现阶段已将主要精力切换为考研复习备考</strong>，博客暂缓新项目迭代、按备考节奏不定期整理笔记；此前完成的 Java 后端项目与系列记录均已完整归档，欢迎查阅交流。</p>
   </div>
 </div>
 
-<section class="about-focus" aria-label="近期关注方向">
+<section class="about-focus" aria-label="当前重心与归档方向">
   <div>
     <span class="about-focus-num mono">01</span>
-    <h3>后端工程与中间件</h3>
-    <p>围绕同一个「设备运维工单平台」，打磨 Spring Boot、MyBatis、MySQL、认证授权、乐观锁与事务，并推进 Redis 缓存幂等与 RabbitMQ 异步解耦。</p>
+    <h3>当前重心 · 考研备考</h3>
+    <p>聚焦数学、英语、计算机专业课与政治的系统复习，按基础、强化、真题节奏稳步推进，夯实计算机底层与数理基础。</p>
   </div>
   <div>
     <span class="about-focus-num mono">02</span>
-    <h3>二期 Python Agent 探索</h3>
-    <p>不在 Java 里硬堆 AI 框架，先把后端业务与中间件底座做透，二期再以主流 Python（FastAPI + LangGraph）独立服务对接本项目做 Agent 实践。</p>
+    <h3>已归档项目 · 后端实践</h3>
+    <p>「设备运维工单平台」纯 Java 后端（Spring Boot / MyBatis / MySQL / Redis / RabbitMQ / Docker）已于 2026 年 12 月收官并开源至 GitHub，保留文档与时间线供复盘。</p>
   </div>
   <div>
     <span class="about-focus-num mono">03</span>
     <h3>公开记录节奏</h3>
-    <p>拆解最小可验证步骤，把每一次实测、排错和复盘同步到<a href="/learning/#dashboard">学习看板</a>与<a href="/posts/">系列笔记</a>。</p>
+    <p>备考期间降低更新频率，过往项目验收快照、时间线与资料索引完整留存于<a href="/learning/">学习归档</a>与<a href="/posts/">系列笔记</a>。</p>
   </div>
 </section>
 

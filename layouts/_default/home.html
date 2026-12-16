@@ -11,31 +11,21 @@
 </nav>
 <section class="hero hero-balanced editorial-hero" id="home-intro">
   {{ $dash := site.Data.learning_dashboard }}
-  {{ $currentStage := index (where $dash.groups "id" $dash.current_group) 0 }}
   <div class="hero-copy">
-    <p class="kicker"><span class="hero-section-number" aria-hidden="true">00</span><span class="hero-live-pill"><i class="hero-live-dot" aria-hidden="true"></i>{{ with $currentStage }}正在推进 · {{ .code }} {{ .title }}{{ else }}Java 后端项目学习中{{ end }}</span></p>
+    <p class="kicker"><span class="hero-section-number" aria-hidden="true">00</span><span class="hero-live-pill"><i class="hero-live-dot" aria-hidden="true"></i>正在备考 · 考研复习中</span></p>
     <h1><span class="hero-greeting-line hero-greeting-muted">你好，</span><span class="hero-greeting-line">我是<span class="hero-name">许愿瓶<svg class="hero-pencil-line" viewBox="0 0 220 15" aria-hidden="true" focusable="false"><path d="M3 10 C52 2 119 5 163 9 S199 11 216 5" pathLength="1"/></svg></span><span class="greeting-dot">。</span></span></h1>
-    <p class="hero-description">把遇到的问题想明白，<br class="hero-break">把学到的东西做成项目。<br>这里记录我的 Java 后端实践、操作系统笔记与后续 Agent 探索。</p>
-    <div class="inline-links"><a href="/learning/#dashboard">查看学习进度 <span aria-hidden="true">↗</span></a><a href="https://github.com/W1shBottle" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a><a href="/about/">关于我 <span aria-hidden="true">↗</span></a></div>
+    <p class="hero-description">把遇到的问题想明白，<br class="hero-break">把学过的知识沉淀下来。<br>现阶段已切换为考研备考，博客暂缓新项目开发，保留过往 Java 后端项目与计算机基础笔记。</p>
+    <div class="inline-links"><a href="/learning/">项目学习归档 <span aria-hidden="true">↗</span></a><a href="https://github.com/W1shBottle" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a><a href="/about/">关于我 <span aria-hidden="true">↗</span></a></div>
     <div class="hero-footer"><a href="#latest-notes">往下读 <span aria-hidden="true">↓</span></a><span>{{ len $posts }} 篇记录 <i aria-hidden="true">·</i> {{ len site.Data.wish.collections }} 个系列</span></div>
   </div>
-  <aside class="project-panel hero-project" aria-label="正在做的项目">
-    <div class="project-card-heading"><span>PROJECT / 01</span>{{ with $dash }}<time datetime="{{ .updated }}">{{ time.Format "2006.01.02" .updated }}</time>{{ end }}</div>
-    <p class="kicker"><span class="status-dot" aria-hidden="true"></span>正在做的项目{{ with $currentStage }}<span class="project-week">{{ .code }} / {{ .title }}</span>{{ end }}</p>
-    <h2>设备运维工单平台</h2>
-    <p>围绕同一个工单项目，打透纯 Java 后端、Redis 与 RabbitMQ 中间件（二期独立 Python Agent 后置）。</p>
-    <p class="stack mono">Java 21 / Spring Boot / MyBatis / MySQL / Redis / RabbitMQ</p>
-    {{ $timeline := site.Data.learning_progress }}
-    {{ $latest := index (where (sort $timeline.entries "date" "desc") "project" $timeline.current_project) 0 }}
-    <ol class="steps"><li class="done"><span class="dot"></span>MyBatis 四态闭环与标准分包</li><li class="done"><span class="dot"></span>A2 工程规范收口与联合索引</li><li class="current"><span class="dot"></span>{{ $latest.title }}<small>{{ time.Format "2006.01.02" $latest.date }} · 最近记录</small></li></ol>
-    {{ with site.Data.learning_dashboard }}
-    <a class="home-learning-progress" href="/learning/#dashboard" aria-label="查看学习进度：{{ .stats.percent }}% 任务已验收，{{ .stats.practicing }} 项跟练中">
-      <span>学习计划 · 任务验收<strong>{{ .stats.percent }}%</strong></span>
-      {{ partial "learning-meter.html" (dict "stats" .stats "label" "整体学习计划") }}
-      <small>{{ .stats.accepted }}/{{ .stats.total }} 项已验收 · {{ .stats.practicing }} 项跟练中<br>{{ add .stats.accepted .stats.practicing }} 项已开始，不代表全部完成 · 查看面板 ↗</small>
-    </a>
-    {{ end }}
-    <div class="project-links"><a href="/learning/project-docs/">项目文档 ↗</a><a href="/learning/#progress">学习时间线 →</a></div>
+  <aside class="project-panel hero-project" aria-label="当前备考状态">
+    <div class="project-card-heading"><span>STATUS / EXAM</span>{{ with $dash }}<time datetime="{{ .updated }}">{{ time.Format "2006.01.02" .updated }}</time>{{ end }}</div>
+    <p class="kicker"><span class="status-dot" aria-hidden="true"></span>当前状态<span class="project-week">考研备考中</span></p>
+    <h2>考研复习阶段</h2>
+    <p>现阶段重心已切换为考研复习，暂缓新项目迭代；此前完成的「设备运维工单平台」Java 后端开发与系列笔记已完整归档留存。</p>
+    <p class="stack mono">数学 / 英语 / 专业课 / 政治</p>
+    <ol class="steps"><li class="done"><span class="dot"></span>设备运维工单后端收官归档<small>2026.12.04 · 已开源至 GitHub</small></li><li class="current"><span class="dot"></span>专注考研基础轮复习<small>2026.12 起 · 当前主线</small></li><li><span class="dot"></span>阶段复盘与基础笔记沉淀<small>按备考节奏不定期更新</small></li></ol>
+    <div class="project-links"><a href="/learning/">项目学习归档 ↗</a><a href="/posts/">历次笔记 →</a></div>
   </aside>
 </section>
 <section class="recent-section" id="latest-notes" aria-labelledby="recent-heading">
@@ -59,7 +49,7 @@
   </div>
 </section>
 {{ partial "github-widget.html" . }}
-<aside class="small-insight"><span class="insight-label">边做边记</span><p>外键保证关联记录存在；用户角色是否合适，还需要业务规则来判断。</p><a href="/learning/" aria-label="到学习栏目继续阅读">继续学习 <span aria-hidden="true">↗</span></a></aside>
+<aside class="small-insight"><span class="insight-label">过往手记</span><p>外键保证关联记录存在；用户角色是否合适，还需要业务规则来判断。</p><a href="/learning/" aria-label="到学习归档栏目回看">查看学习归档 <span aria-hidden="true">↗</span></a></aside>
 <section class="series-section" id="reading-series"><p class="home-section-caption"><span aria-hidden="true">03</span> SERIES / 沿着一个主题读</p><div class="section-title"><h2>慢慢读成一个系列</h2><a href="/series/">所有系列 ↗</a></div><div class="series-grid">
 {{ range first 3 site.Data.wish.collections }}
   {{ $collection := . }}{{ $members := slice }}
