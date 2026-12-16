@@ -48,6 +48,20 @@
       "series": "cumt-algorithms-final",
       "label": "EXAM / ALGORITHMS",
       "class": "systems"
+    },
+    {
+      "id": "cumt-compiler-final",
+      "number": "05",
+      "title": "cumt编译技术期末考速通笔记",
+      "subtitle": "按模块持续更新形式语言与自动机、LL(1)、LR 分析、文法设计、四元式与语法制导翻译，结合课程课件与历年真题整理考场解法。",
+      "tags": [
+        "CUMT",
+        "编译技术",
+        "期末复习"
+      ],
+      "series": "cumt-compiler-final",
+      "label": "EXAM / COMPILER",
+      "class": "systems"
     }
   ]
 }
