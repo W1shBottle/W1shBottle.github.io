@@ -35,9 +35,9 @@ summary: "你好，我是许愿瓶（WishBottle），中国矿业大学软件工
 <div class="about-contact">
   <p class="about-contact-label">找到我 / 交流联系</p>
   <div class="about-icons">
-    <a href="mailto:wishbottle@qq.com" title="发送邮件">
+    <a href="mailto:wishbottle06@gmail.com" title="发送邮件">
       <svg class="about-mail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
-      <span>wishbottle@qq.com</span>
+      <span>wishbottle06@gmail.com</span>
     </a>
     <a href="https://github.com/W1shBottle" target="_blank" rel="noopener" title="GitHub">
       <img src="/icons/github.svg?v=2" alt="" /><span>GitHub</span>
