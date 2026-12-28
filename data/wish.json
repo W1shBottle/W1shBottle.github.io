@@ -62,6 +62,20 @@
       "series": "cumt-compiler-final",
       "label": "EXAM / COMPILER",
       "class": "systems"
+    },
+    {
+      "id": "cumt-software-engineering-final",
+      "number": "06",
+      "title": "cumt软件工程期末考速通笔记",
+      "subtitle": "面向闭卷画图大题与考点例题，整理分层 DFD 与 SC 图、UML 用例图/用例规约/类图/顺序图/状态图及等价类划分的手绘规范与考场作战清单。",
+      "tags": [
+        "CUMT",
+        "软件工程",
+        "期末复习"
+      ],
+      "series": "cumt-software-engineering-final",
+      "label": "EXAM / SOFTWARE ENGINEERING",
+      "class": "systems"
     }
   ]
 }

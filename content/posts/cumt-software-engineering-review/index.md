@@ -5,6 +5,8 @@ date: 2026-12-28T22:00:00+08:00
 lastmod: 2026-12-28T22:00:00+08:00
 draft: false
 tags: ["CUMT", "软件工程", "期末复习", "速通笔记"]
+learning_series: "cumt-software-engineering-final"
+series_title: "cumt软件工程期末考速通笔记"
 ---
 
 <style>
