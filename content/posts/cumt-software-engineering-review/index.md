@@ -1,8 +1,8 @@
 ---
-title: "软件工程期末速通：全考点例题与手绘规范"
+title: "cumt软件工程期末考速通笔记｜全考点例题与手绘规范"
 description: "面向闭卷画图大题的软件工程期末考前速览：覆盖分层 DFD 与 SC 图、UML 用例图、用例规约、类图、顺序图、状态图及等价类划分，配 10 张适配明暗主题的标准手绘矢量图与考场作战清单。"
 date: 2026-12-28T22:00:00+08:00
-lastmod: 2026-12-28T22:00:00+08:00
+lastmod: 2026-12-28T22:20:00+08:00
 draft: false
 tags: ["CUMT", "软件工程", "期末复习", "速通笔记"]
 learning_series: "cumt-software-engineering-final"
