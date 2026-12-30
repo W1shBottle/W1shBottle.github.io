@@ -2,13 +2,82 @@
 title: "cumt编译技术期末考速通笔记（1）｜形式语言与有限自动机"
 description: "编译技术模块（1），覆盖编译总框与符号串集合运算、文法四元组、二义性证明、短语/句柄/活前缀、右线性文法与状态转换图、正规式逐步分裂法转 NFA/DFA/最小化完整手算。"
 date: 2026-12-16T22:25:00+08:00
-lastmod: 2026-12-30T10:25:00+08:00
+lastmod: 2026-12-30T10:45:00+08:00
 draft: false
 tags: ["CUMT", "编译技术", "期末复习", "自动机", "形式语言"]
 math: true
 learning_series: "cumt-compiler-final"
 series_title: "cumt编译技术期末考速通笔记"
 ---
+
+<style>
+.cp-card {
+  --bg: #fffdfa;
+  --surface: #f6f3ee;
+  --border: #e5e0d9;
+  --fg: #34363b;
+  --muted: #6f7077;
+  --primary: #5a6590;
+  --accent: #c96a4b;
+  --c1: #4f6d9a;
+  --c2: #c96a4b;
+  margin: 1.35rem 0;
+  padding: 0.85rem 0.95rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--fg);
+}
+[data-theme=dark] .cp-card {
+  --bg: #1e1e1e;
+  --surface: #282826;
+  --border: rgba(255, 255, 255, 0.12);
+  --fg: #e2e1dc;
+  --muted: #a6a59e;
+  --primary: #f6a064;
+  --accent: #82b4e8;
+  --c1: #82b4e8;
+  --c2: #f6a064;
+}
+.cp-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.3rem 0.85rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.cp-card-title { font-weight: 700; color: var(--fg); }
+.cp-card-sub { font-size: 0.78rem; color: var(--muted); }
+.cp-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cp-svg { width: 100%; min-width: 580px; height: auto; display: block; }
+.cp-svg text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif; }
+.cp-edge { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cp-edge-1 { fill: none; stroke: var(--c1); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cp-edge-2 { fill: none; stroke: var(--c2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cp-st { fill: var(--surface); stroke: var(--fg); stroke-width: 1.65; }
+.cp-st-start { fill: var(--surface); stroke: var(--c1); stroke-width: 1.7; }
+.cp-st-acc { fill: var(--surface); stroke: var(--primary); stroke-width: 1.7; }
+.cp-st-acc-in { fill: none; stroke: var(--primary); stroke-width: 1.3; }
+.cp-st-t { font-size: 13px; fill: var(--fg); font-weight: 700; }
+.cp-lbl-bg { fill: var(--bg); fill-opacity: 0.96; }
+.cp-lbl { font-size: 12px; fill: var(--fg); font-weight: 600; }
+.cp-lbl-1 { font-size: 12px; fill: var(--c1); font-weight: 600; }
+.cp-lbl-2 { font-size: 12px; fill: var(--c2); font-weight: 600; }
+.cp-lbl-mut { font-size: 12px; fill: var(--muted); font-weight: 500; }
+.cp-tr-edge { fill: none; stroke: var(--fg); stroke-width: 1.45; stroke-linecap: round; }
+.cp-tr-nt { font-size: 14px; fill: var(--fg); font-weight: 700; }
+.cp-tr-tm { font-size: 14px; fill: var(--c1); font-weight: 700; }
+.cp-hl { fill: var(--c2); fill-opacity: 0.08; stroke: var(--c2); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.cp-hl-1 { fill: var(--c1); fill-opacity: 0.08; stroke: var(--c1); stroke-width: 1.4; stroke-dasharray: 4 3; }
+@media (max-width: 640px) {
+  .cp-card { padding: 0.65rem 0.65rem 0.6rem; }
+  .cp-svg { min-width: 560px; }
+}
+</style>
 
 本模块对应期末试卷**第 1 题（15～20 分）**，覆盖编译过程总框、前后文无关文法、词法分析与有限自动机核心考点，结合随堂复习题 P1/P2/P5 与复习 PPT 例题整理，属于最容易拿满的“第一梯队送分盘”。
 
@@ -83,16 +152,58 @@ series_title: "cumt编译技术期末考速通笔记"
 - **反例一（`a + a + a`，左结合 vs 右结合）**：
   - 推导 1：$S \Rightarrow S+S \Rightarrow S+S+S \Rightarrow a+S+S \Rightarrow a+a+S \Rightarrow a+a+a$
   - 推导 2：$S \Rightarrow S+S \Rightarrow a+S \Rightarrow a+S+S \Rightarrow a+a+S \Rightarrow a+a+a$
-  ```text
-  树 1（左结合 (a+a)+a）            树 2（右结合 a+(a+a)）
-           S                                S
-         / | \                            / | \
-        S  +  S                          S  +  S
-      / | \   |                          |   / | \
-     S  +  S  a                          a  S  +  S
-     |     |                                |     |
-     a     a                                a     a
-  ```
+
+<figure class="cp-card">
+<figcaption class="cp-card-head"><span class="cp-card-title">图 1-1：句子 a + a + a 的两棵不同语法分析树</span><span class="cp-card-sub">左结合 (a+a)+a vs 右结合 a+(a+a)</span></figcaption>
+<div class="cp-scroll">
+<svg viewBox="0 0 720 256" class="cp-svg" role="img" aria-label="a+a+a 的两棵不同语法分析树">
+  <text x="176" y="22" text-anchor="middle" class="cp-lbl-1">树 1：左结合 (a + a) + a</text>
+  <line x1="190" y1="54" x2="122" y2="96" class="cp-tr-edge"/>
+  <line x1="190" y1="54" x2="190" y2="96" class="cp-tr-edge"/>
+  <line x1="190" y1="54" x2="258" y2="96" class="cp-tr-edge"/>
+  <line x1="122" y1="116" x2="64" y2="158" class="cp-tr-edge"/>
+  <line x1="122" y1="116" x2="122" y2="158" class="cp-tr-edge"/>
+  <line x1="122" y1="116" x2="180" y2="158" class="cp-tr-edge"/>
+  <line x1="258" y1="116" x2="258" y2="158" class="cp-tr-edge"/>
+  <line x1="64" y1="178" x2="64" y2="218" class="cp-tr-edge"/>
+  <line x1="180" y1="178" x2="180" y2="218" class="cp-tr-edge"/>
+  <text x="190" y="50" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="122" y="112" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="190" y="112" text-anchor="middle" class="cp-tr-tm">+</text>
+  <text x="258" y="112" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="64" y="174" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="122" y="174" text-anchor="middle" class="cp-tr-tm">+</text>
+  <text x="180" y="174" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="258" y="174" text-anchor="middle" class="cp-tr-tm">a</text>
+  <text x="64" y="234" text-anchor="middle" class="cp-tr-tm">a</text>
+  <text x="180" y="234" text-anchor="middle" class="cp-tr-tm">a</text>
+
+  <line x1="360" y1="18" x2="360" y2="240" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <text x="544" y="22" text-anchor="middle" class="cp-lbl-2">树 2：右结合 a + (a + a)</text>
+  <line x1="530" y1="54" x2="462" y2="96" class="cp-tr-edge"/>
+  <line x1="530" y1="54" x2="530" y2="96" class="cp-tr-edge"/>
+  <line x1="530" y1="54" x2="598" y2="96" class="cp-tr-edge"/>
+  <line x1="462" y1="116" x2="462" y2="158" class="cp-tr-edge"/>
+  <line x1="598" y1="116" x2="540" y2="158" class="cp-tr-edge"/>
+  <line x1="598" y1="116" x2="598" y2="158" class="cp-tr-edge"/>
+  <line x1="598" y1="116" x2="656" y2="158" class="cp-tr-edge"/>
+  <line x1="540" y1="178" x2="540" y2="218" class="cp-tr-edge"/>
+  <line x1="656" y1="178" x2="656" y2="218" class="cp-tr-edge"/>
+  <text x="530" y="50" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="462" y="112" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="530" y="112" text-anchor="middle" class="cp-tr-tm">+</text>
+  <text x="598" y="112" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="462" y="174" text-anchor="middle" class="cp-tr-tm">a</text>
+  <text x="540" y="174" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="598" y="174" text-anchor="middle" class="cp-tr-tm">+</text>
+  <text x="656" y="174" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="540" y="234" text-anchor="middle" class="cp-tr-tm">a</text>
+  <text x="656" y="234" text-anchor="middle" class="cp-tr-tm">a</text>
+</svg>
+</div>
+</figure>
+
 - **反例二（`a + a * a`，直观体现“无优先级导致两种断句”）**：
   - 推导 1（先算乘 `a+(a*a)`）：$S \Rightarrow S+S \Rightarrow a+S \Rightarrow a+S*S \Rightarrow a+a*S \Rightarrow a+a*a$
   - 推导 2（先算加 `(a+a)*a`）：$S \Rightarrow S*S \Rightarrow S+S*S \Rightarrow a+S*S \Rightarrow a+a*S \Rightarrow a+a*a$
@@ -141,19 +252,46 @@ $$
 
 **倒推切分技巧**：专找全篇只出现一次的特殊符号当切口！只有 `V → ViT` 能产生 `i`，只有 `T → T+F` 能产生 `+`。给两个 `F` 标为 `F1, F2`，画树如下：
 
-```text
-              S
-              |
-              V
-          /   |   \
-         V    i    T
-         |         |
-         T         F
-       / | \       |
-      T  +  F2     (
-      |
-      F1
-```
+<figure class="cp-card">
+<figcaption class="cp-card-head"><span class="cp-card-title">图 1-2：句型 F₁ + F₂ i ( 的语法分析树</span><span class="cp-card-sub">虚线框标出两棵树高为 1 的直接短语（最左者为句柄）</span></figcaption>
+<div class="cp-scroll">
+<svg viewBox="0 0 640 286" class="cp-svg" role="img" aria-label="句型 F+Fi( 的语法分析树与句柄标注">
+  <rect x="130" y="176" width="58" height="74" rx="8" class="cp-hl"/>
+  <text x="159" y="268" text-anchor="middle" class="cp-lbl-2">句柄（最左直接短语）</text>
+
+  <rect x="434" y="132" width="58" height="74" rx="8" class="cp-hl-1"/>
+  <text x="463" y="224" text-anchor="middle" class="cp-lbl-1">直接短语</text>
+
+  <line x1="336" y1="36" x2="336" y2="56" class="cp-tr-edge"/>
+  <line x1="336" y1="74" x2="210" y2="96" class="cp-tr-edge"/>
+  <line x1="336" y1="74" x2="336" y2="96" class="cp-tr-edge"/>
+  <line x1="336" y1="74" x2="463" y2="96" class="cp-tr-edge"/>
+  <line x1="210" y1="114" x2="210" y2="136" class="cp-tr-edge"/>
+  <line x1="210" y1="154" x2="159" y2="178" class="cp-tr-edge"/>
+  <line x1="210" y1="154" x2="210" y2="178" class="cp-tr-edge"/>
+  <line x1="210" y1="154" x2="262" y2="178" class="cp-tr-edge"/>
+  <line x1="159" y1="196" x2="159" y2="224" class="cp-tr-edge"/>
+  <line x1="463" y1="114" x2="463" y2="136" class="cp-tr-edge"/>
+  <line x1="463" y1="154" x2="463" y2="182" class="cp-tr-edge"/>
+
+  <text x="336" y="32" text-anchor="middle" class="cp-tr-nt">S</text>
+  <text x="336" y="70" text-anchor="middle" class="cp-tr-nt">V</text>
+  <text x="210" y="110" text-anchor="middle" class="cp-tr-nt">V</text>
+  <text x="336" y="110" text-anchor="middle" class="cp-tr-tm">i</text>
+  <text x="463" y="110" text-anchor="middle" class="cp-tr-nt">T</text>
+  <text x="210" y="150" text-anchor="middle" class="cp-tr-nt">T</text>
+  <text x="159" y="192" text-anchor="middle" class="cp-tr-nt">T</text>
+  <text x="210" y="192" text-anchor="middle" class="cp-tr-tm">+</text>
+  <text x="262" y="192" text-anchor="middle" class="cp-tr-nt">F₂</text>
+  <text x="159" y="240" text-anchor="middle" class="cp-tr-tm">F₁</text>
+  <text x="463" y="150" text-anchor="middle" class="cp-tr-nt">F</text>
+  <text x="463" y="198" text-anchor="middle" class="cp-tr-tm">(</text>
+
+  <line x1="262" y1="200" x2="262" y2="222" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="262" y="238" text-anchor="middle" class="cp-lbl-mut">单叶子，非短语</text>
+</svg>
+</div>
+</figure>
 
 - **短语**：`F1`、`F1+F2`、`(`、`F1+F2i(`
 - **直接短语**（树高为 1 的子树 `T→F1` 和 `F→(`）：`F1`、`(`
@@ -169,17 +307,43 @@ $$
 
 1. **最右推导**：$E \Rightarrow ET+ \Rightarrow ETF*+ \Rightarrow ETFP\uparrow*+ \Rightarrow ETFi\uparrow*+$
 2. **语法树**：
-   ```text
-             E
-          /  |  \
-         E   T   +
-           / | \
-          T  F  *
-           / | \
-          F  P  ↑
-             |
-             i
-   ```
+
+<figure class="cp-card">
+<figcaption class="cp-card-head"><span class="cp-card-title">图 1-3：规范句型 ETFi↑*+ 的语法分析树</span><span class="cp-card-sub">句柄为 P → i；活前缀在 i 后画红线只取左半边</span></figcaption>
+<div class="cp-scroll">
+<svg viewBox="0 0 640 246" class="cp-svg" role="img" aria-label="ETFi↑*+ 语法分析树与句柄标注">
+  <rect x="330" y="156" width="52" height="66" rx="8" class="cp-hl"/>
+  <text x="356" y="238" text-anchor="middle" class="cp-lbl-2">句柄（唯一直接短语）</text>
+
+  <line x1="240" y1="32" x2="160" y2="62" class="cp-tr-edge"/>
+  <line x1="240" y1="32" x2="240" y2="62" class="cp-tr-edge"/>
+  <line x1="240" y1="32" x2="320" y2="62" class="cp-tr-edge"/>
+  <line x1="240" y1="80" x2="210" y2="108" class="cp-tr-edge"/>
+  <line x1="240" y1="80" x2="296" y2="108" class="cp-tr-edge"/>
+  <line x1="240" y1="80" x2="380" y2="108" class="cp-tr-edge"/>
+  <line x1="296" y1="126" x2="264" y2="154" class="cp-tr-edge"/>
+  <line x1="296" y1="126" x2="356" y2="154" class="cp-tr-edge"/>
+  <line x1="296" y1="126" x2="438" y2="154" class="cp-tr-edge"/>
+  <line x1="356" y1="172" x2="356" y2="198" class="cp-tr-edge"/>
+
+  <!-- Viable prefix cut line -->
+  <line x1="398" y1="146" x2="398" y2="218" stroke="var(--c2)" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="488" y="206" text-anchor="middle" class="cp-lbl-mut">右侧 ↑*+ 不进活前缀</text>
+
+  <text x="240" y="28" text-anchor="middle" class="cp-tr-nt">E</text>
+  <text x="160" y="76" text-anchor="middle" class="cp-tr-nt">E</text>
+  <text x="240" y="76" text-anchor="middle" class="cp-tr-nt">T</text>
+  <text x="320" y="76" text-anchor="middle" class="cp-tr-tm">+</text>
+  <text x="210" y="122" text-anchor="middle" class="cp-tr-nt">T</text>
+  <text x="296" y="122" text-anchor="middle" class="cp-tr-nt">F</text>
+  <text x="380" y="122" text-anchor="middle" class="cp-tr-tm">*</text>
+  <text x="264" y="168" text-anchor="middle" class="cp-tr-nt">F</text>
+  <text x="356" y="168" text-anchor="middle" class="cp-tr-nt">P</text>
+  <text x="438" y="168" text-anchor="middle" class="cp-tr-tm">↑</text>
+  <text x="356" y="213" text-anchor="middle" class="cp-tr-tm">i</text>
+</svg>
+</div>
+</figure>
 3. **短语 / 直接短语 / 句柄**：
    - 短语：`i`、`Fi↑`、`TFi↑*`、`ETFi↑*+`
    - 直接短语：`i`
@@ -211,27 +375,76 @@ $$
 
 1. **先识别语言**：`S → UTB`，其中 `U` 生成至少 1 个 `a`，`T` 生成至少 1 个 `b`，`B` 生成至少 1 个 `c` $\Rightarrow L(G) = \{a^n b^m c^k \mid n, m, k \ge 1\}$。
 2. **先画状态转换图**（横箭头是“至少 1 个”的门槛，头顶自环是“续杯任意多个”）：
-   ```text
-                   a          b          c
-                  ┌─┐        ┌─┐        ┌─┐
-                  ▼ │        ▼ │        ▼ │
-   ──▶ (S) ──a──▶ (A) ──b──▶ (B) ──c──▶ ((C))
-   ```
+
+<figure class="cp-card">
+<figcaption class="cp-card-head"><span class="cp-card-title">图 1-4：例题 3-6 状态转换图</span><span class="cp-card-sub">识别语言 { aⁿ bᵐ cᵏ | n, m, k ≥ 1 }</span></figcaption>
+<div class="cp-scroll">
+<svg viewBox="0 0 640 128" class="cp-svg" role="img" aria-label="例题 3-6 状态转换图">
+  <defs>
+    <marker id="cp1-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--fg)"/>
+    </marker>
+    <marker id="cp1-arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--c1)"/>
+    </marker>
+  </defs>
+  <line x1="42" y1="80" x2="90" y2="80" class="cp-edge-1" marker-end="url(#cp1-arr1)"/>
+  <circle cx="114" cy="80" r="21" class="cp-st-start"/>
+  <text x="114" y="85" text-anchor="middle" class="cp-st-t">S</text>
+
+  <line x1="135" y1="80" x2="224" y2="80" class="cp-edge" marker-end="url(#cp1-arr)"/>
+  <rect x="171" y="63" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="180" y="75" text-anchor="middle" class="cp-lbl">a</text>
+
+  <path d="M 237,61 C 223,24 273,24 259,60" class="cp-edge" marker-end="url(#cp1-arr)"/>
+  <rect x="239" y="21" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="248" y="33" text-anchor="middle" class="cp-lbl">a</text>
+  <circle cx="248" cy="80" r="21" class="cp-st"/>
+  <text x="248" y="85" text-anchor="middle" class="cp-st-t">A</text>
+
+  <line x1="269" y1="80" x2="358" y2="80" class="cp-edge" marker-end="url(#cp1-arr)"/>
+  <rect x="305" y="63" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="314" y="75" text-anchor="middle" class="cp-lbl">b</text>
+
+  <path d="M 371,61 C 357,24 407,24 393,60" class="cp-edge" marker-end="url(#cp1-arr)"/>
+  <rect x="373" y="21" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="382" y="33" text-anchor="middle" class="cp-lbl">b</text>
+  <circle cx="382" cy="80" r="21" class="cp-st"/>
+  <text x="382" y="85" text-anchor="middle" class="cp-st-t">B</text>
+
+  <line x1="403" y1="80" x2="492" y2="80" class="cp-edge" marker-end="url(#cp1-arr)"/>
+  <rect x="439" y="63" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="448" y="75" text-anchor="middle" class="cp-lbl">c</text>
+
+  <path d="M 505,61 C 491,24 541,24 527,60" class="cp-edge" marker-end="url(#cp1-arr)"/>
+  <rect x="507" y="21" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="516" y="33" text-anchor="middle" class="cp-lbl">c</text>
+  <circle cx="516" cy="80" r="21" class="cp-st-acc"/>
+  <circle cx="516" cy="80" r="16.5" class="cp-st-acc-in"/>
+  <text x="516" y="85" text-anchor="middle" class="cp-st-t">C</text>
+</svg>
+</div>
+</figure>
+
 3. **把图抄成右线性文法（两种等价写法）**：
    - **写法 A（允许 `ε` 产生式，最直观不易漏）**：每条边 `(X) ─x→ (Y)` 写 `X → xY`，终态 `C` 加 `C → ε`：
-     ```text
-     S → aA
-     A → aA | bB
-     B → bB | cC
-     C → cC | ε
-     ```
+     $$
+     \begin{aligned}
+     S &\to aA \\
+     A &\to aA \mid bB \\
+     B &\to bB \mid cC \\
+     C &\to cC \mid \varepsilon
+     \end{aligned}
+     $$
    - **写法 B（不含 `ε` 产生式）**：凡是指向终态 `C` 的边，除 `xC` 外再补一条直接结束的 `x`：
-     ```text
-     S → aA
-     A → aA | bB
-     B → bB | cC | c
-     C → cC | c
-     ```
+     $$
+     \begin{aligned}
+     S &\to aA \\
+     A &\to aA \mid bB \\
+     B &\to bB \mid cC \mid c \\
+     C &\to cC \mid c
+     \end{aligned}
+     $$
 
 ### 5.2 状态转换图两大必考手画母题（30 页复习 PPT P11 / P14）
 
@@ -255,6 +468,112 @@ $$
     | `(r2)` | `r2` | `r0` | `r1` |
 - **被 3 整除的二进制数**（新余数 = `(2 × 旧余数 + b) mod 3`）：
   - `((0))`：读 `0→0`，读 `1→1`；`(1)`：读 `0→2`，读 `1→0`；`(2)`：读 `0→1`，读 `1→2`。
+
+<figure class="cp-card">
+<figcaption class="cp-card-head"><span class="cp-card-title">图 1-5：能被 3 整除的无符号数 DFA（余数当状态万能法）</span><span class="cp-card-sub">另设初态 S 防止空串被错误接受</span></figcaption>
+<div class="cp-scroll">
+<svg viewBox="0 0 780 306" class="cp-svg" role="img" aria-label="能被 3 整除的二进制与十进制 DFA 标准图">
+  <defs>
+    <marker id="cp2-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--fg)"/>
+    </marker>
+    <marker id="cp2-arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--c1)"/>
+    </marker>
+    <marker id="cp2-arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--c2)"/>
+    </marker>
+  </defs>
+
+  <text x="190" y="22" text-anchor="middle" class="cp-lbl-1">（1）二进制数（新余数 = (2×旧余数+b) mod 3）</text>
+  <line x1="20" y1="168" x2="45" y2="168" class="cp-edge-1" marker-end="url(#cp2-arr1)"/>
+  <line x1="88" y1="168" x2="127" y2="168" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <rect x="98" y="151" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="106" y="163" text-anchor="middle" class="cp-lbl">0</text>
+  <path d="M 78,149 Q 162,74 246,149" class="cp-edge-2" marker-end="url(#cp2-arr2)"/>
+  <rect x="154" y="96" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="162" y="108" text-anchor="middle" class="cp-lbl-2">1</text>
+  <path d="M 140,187 C 122,230 176,230 158,189" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <rect x="141" y="218" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="149" y="230" text-anchor="middle" class="cp-lbl">0</text>
+  <path d="M 168,157 Q 204,132 240,157" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <rect x="196" y="131" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="204" y="143" text-anchor="middle" class="cp-lbl">1</text>
+  <path d="M 240,179 Q 204,204 168,179" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <rect x="196" y="189" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="204" y="201" text-anchor="middle" class="cp-lbl">1</text>
+  <path d="M 276,157 Q 310,132 344,157" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <rect x="302" y="131" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="310" y="143" text-anchor="middle" class="cp-lbl">0</text>
+  <path d="M 344,179 Q 310,204 276,179" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <rect x="302" y="189" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="310" y="201" text-anchor="middle" class="cp-lbl">0</text>
+  <path d="M 378,156 C 402,130 402,206 378,180" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <text x="387" y="172" class="cp-lbl">1</text>
+
+  <circle cx="68" cy="168" r="20" class="cp-st-start"/>
+  <text x="68" y="173" text-anchor="middle" class="cp-st-t">S</text>
+  <circle cx="150" cy="168" r="20" class="cp-st-acc"/>
+  <circle cx="150" cy="168" r="15.5" class="cp-st-acc-in"/>
+  <text x="150" y="173" text-anchor="middle" class="cp-st-t">0</text>
+  <circle cx="258" cy="168" r="20" class="cp-st"/>
+  <text x="258" y="173" text-anchor="middle" class="cp-st-t">1</text>
+  <circle cx="362" cy="168" r="20" class="cp-st"/>
+  <text x="362" y="173" text-anchor="middle" class="cp-st-t">2</text>
+
+  <line x1="406" y1="14" x2="406" y2="292" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <text x="598" y="22" text-anchor="middle" class="cp-lbl-2">（2）十进制数（新余数 = (旧余数+当前位) mod 3）</text>
+  <line x1="420" y1="158" x2="442" y2="158" class="cp-edge-1" marker-end="url(#cp2-arr1)"/>
+  <line x1="482" y1="148" x2="585" y2="95" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <rect x="520" y="106" width="24" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="532" y="118" text-anchor="middle" class="cp-lbl">D₀</text>
+  <line x1="477" y1="173" x2="518" y2="218" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <rect x="478" y="191" width="24" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="490" y="203" text-anchor="middle" class="cp-lbl">D₂</text>
+  <path d="M 484,162 Q 594,174 686,220" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <rect x="574" y="168" width="24" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="586" y="180" text-anchor="middle" class="cp-lbl">D₁</text>
+  <path d="M 596,67 C 584,34 628,34 616,66" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <rect x="594" y="31" width="24" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="606" y="43" text-anchor="middle" class="cp-lbl">D₀</text>
+  <path d="M 726,220 C 758,208 758,256 726,244" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <text x="749" y="236" class="cp-lbl">D₀</text>
+  <path d="M 512,240 C 482,256 490,282 522,255" class="cp-edge" marker-end="url(#cp2-arr)"/>
+  <text x="480" y="274" class="cp-lbl">D₀</text>
+  <path d="M 624,96 Q 684,136 704,209" class="cp-edge-1" marker-end="url(#cp2-arr1)"/>
+  <rect x="668" y="138" width="24" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="680" y="150" text-anchor="middle" class="cp-lbl-1">D₁</text>
+  <path d="M 688,242 Q 618,272 552,242" class="cp-edge-1" marker-end="url(#cp2-arr1)"/>
+  <rect x="608" y="253" width="24" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="620" y="265" text-anchor="middle" class="cp-lbl-1">D₁</text>
+  <path d="M 538,213 Q 548,144 590,104" class="cp-edge-1" marker-end="url(#cp2-arr1)"/>
+  <rect x="540" y="142" width="24" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="552" y="154" text-anchor="middle" class="cp-lbl-1">D₁</text>
+  <path d="M 602,107 Q 584,174 548,216" class="cp-edge-2" marker-end="url(#cp2-arr2)"/>
+  <rect x="572" y="190" width="24" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="584" y="202" text-anchor="middle" class="cp-lbl-2">D₂</text>
+  <path d="M 554,230 Q 618,212 686,230" class="cp-edge-2" marker-end="url(#cp2-arr2)"/>
+  <rect x="608" y="213" width="24" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="620" y="225" text-anchor="middle" class="cp-lbl-2">D₂</text>
+  <path d="M 692,213 Q 652,162 616,106" class="cp-edge-2" marker-end="url(#cp2-arr2)"/>
+  <rect x="632" y="154" width="24" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="644" y="166" text-anchor="middle" class="cp-lbl-2">D₂</text>
+
+  <circle cx="464" cy="158" r="20" class="cp-st-start"/>
+  <text x="464" y="163" text-anchor="middle" class="cp-st-t">S</text>
+  <circle cx="606" cy="86" r="20" class="cp-st-acc"/>
+  <circle cx="606" cy="86" r="15.5" class="cp-st-acc-in"/>
+  <text x="606" y="91" text-anchor="middle" class="cp-st-t">r0</text>
+  <circle cx="708" cy="232" r="20" class="cp-st"/>
+  <text x="708" y="237" text-anchor="middle" class="cp-st-t">r1</text>
+  <circle cx="534" cy="232" r="20" class="cp-st"/>
+  <text x="534" y="237" text-anchor="middle" class="cp-st-t">r2</text>
+
+  <text x="598" y="292" text-anchor="middle" class="cp-lbl-mut">D₀={0,3,6,9}　D₁={1,4,7}　D₂={2,5,8}</text>
+</svg>
+</div>
+</figure>
 
 ### 5.3 DFA 与 NFA 的一眼判别
 
@@ -308,7 +627,78 @@ $$
    | $\to A$ | $\{S, 1, 2, 3, Z\}$ | $B$ | $B$ | **是** |
    | $B$ | $\{1, 2, 3, Z\}$ | $B$ | $B$ | **是** |
 
-3. **划分法最小化**：初始划分 $\Pi_0 = \{\{A, B\}\}$；`A` 和 `B` 读 `0, 1` 均落入同组，合并为 **1 个状态**（既是初态也是双圈终态 `((A))`，自环 `0, 1`）。
+3. **划分法最小化**：初始划分 $\Pi_0 = \{\{A, B\}\}$；`A` 和 `B` 读 `0, 1` 均落入同组，合并为 **1 个状态**（既是初态也是双圈终态，自环 `0, 1`）。
+
+<figure class="cp-card">
+<figcaption class="cp-card-head"><span class="cp-card-title">图 1-6：(0* | 1*)* 逐步分裂法 NFA 与最简 DFA</span><span class="cp-card-sub">随堂复习题 P2 标准答案图</span></figcaption>
+<div class="cp-scroll">
+<svg viewBox="0 0 720 218" class="cp-svg" role="img" aria-label="(0*|1*)* 的标准 NFA 与最简 DFA">
+  <defs>
+    <marker id="cp3-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--fg)"/>
+    </marker>
+    <marker id="cp3-arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--c1)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="22" class="cp-lbl-1">（1）逐步分裂法规范 NFA（5 状态）</text>
+  <line x1="22" y1="114" x2="54" y2="114" class="cp-edge-1" marker-end="url(#cp3-arr1)"/>
+  <line x1="98" y1="114" x2="180" y2="114" class="cp-edge" marker-end="url(#cp3-arr)"/>
+  <rect x="130" y="97" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="138" y="109" text-anchor="middle" class="cp-lbl-mut">ε</text>
+
+  <!-- 1 <-> 2 (upper branch, 0) -->
+  <path d="M 218,98 Q 254,58 292,58" class="cp-edge" marker-end="url(#cp3-arr)"/>
+  <rect x="234" y="59" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="242" y="71" text-anchor="middle" class="cp-lbl-mut">ε</text>
+  <path d="M 294,76 Q 260,104 224,110" class="cp-edge" marker-end="url(#cp3-arr)"/>
+  <rect x="257" y="88" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="265" y="100" text-anchor="middle" class="cp-lbl-mut">ε</text>
+  <path d="M 326,48 C 358,34 358,76 326,64" class="cp-edge" marker-end="url(#cp3-arr)"/>
+  <text x="352" y="61" class="cp-lbl">0</text>
+
+  <!-- 1 <-> 3 (lower branch, 1) -->
+  <path d="M 218,130 Q 254,170 292,170" class="cp-edge" marker-end="url(#cp3-arr)"/>
+  <rect x="234" y="152" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="242" y="164" text-anchor="middle" class="cp-lbl-mut">ε</text>
+  <path d="M 294,152 Q 260,124 224,118" class="cp-edge" marker-end="url(#cp3-arr)"/>
+  <rect x="257" y="122" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="265" y="134" text-anchor="middle" class="cp-lbl-mut">ε</text>
+  <path d="M 326,162 C 358,150 358,192 326,178" class="cp-edge" marker-end="url(#cp3-arr)"/>
+  <text x="352" y="175" class="cp-lbl">1</text>
+
+  <!-- 1 -> Z -->
+  <line x1="224" y1="114" x2="394" y2="114" class="cp-edge" marker-end="url(#cp3-arr)"/>
+  <rect x="330" y="97" width="16" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="338" y="109" text-anchor="middle" class="cp-lbl-mut">ε</text>
+
+  <circle cx="76" cy="114" r="20" class="cp-st-start"/>
+  <text x="76" y="119" text-anchor="middle" class="cp-st-t">S</text>
+  <circle cx="202" cy="114" r="20" class="cp-st"/>
+  <text x="202" y="119" text-anchor="middle" class="cp-st-t">1</text>
+  <circle cx="312" cy="58" r="18" class="cp-st"/>
+  <text x="312" y="63" text-anchor="middle" class="cp-st-t">2</text>
+  <circle cx="312" cy="170" r="18" class="cp-st"/>
+  <text x="312" y="175" text-anchor="middle" class="cp-st-t">3</text>
+  <circle cx="416" cy="114" r="20" class="cp-st-acc"/>
+  <circle cx="416" cy="114" r="15.5" class="cp-st-acc-in"/>
+  <text x="416" y="119" text-anchor="middle" class="cp-st-t">Z</text>
+
+  <line x1="484" y1="16" x2="484" y2="202" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <text x="602" y="22" text-anchor="middle" class="cp-lbl-2">（2）最简 DFA（1 状态）</text>
+  <line x1="518" y1="126" x2="574" y2="126" class="cp-edge-1" marker-end="url(#cp3-arr1)"/>
+  <path d="M 590,106 C 574,64 630,64 614,105" class="cp-edge" marker-end="url(#cp3-arr)"/>
+  <rect x="584" y="64" width="36" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="602" y="76" text-anchor="middle" class="cp-lbl">0, 1</text>
+  <circle cx="602" cy="126" r="22" class="cp-st-acc"/>
+  <circle cx="602" cy="126" r="17" class="cp-st-acc-in"/>
+  <text x="602" y="131" text-anchor="middle" class="cp-st-t">A</text>
+  <text x="602" y="176" text-anchor="middle" class="cp-lbl-mut">初态兼终态，接受 (0|1)*</text>
+</svg>
+</div>
+</figure>
 
 ### 6.4 技巧：先代数化简再转（2024 秋 Q1.1）
 
@@ -324,13 +714,99 @@ $$
 
 **先看语义**：以 `0` 开头、以 `011` 结尾，且**开头 `0` 与结尾 `011` 不重叠**（最短合法串为 `0011`，**`011` 非法**）。
 
-1. **等价紧凑 NFA**（初态 `0`，终态 `4`）：
-   ```text
-              0, 1
-              ┌──┐
-              ▼  │
-   ──▶ (0) ─0─▶ (1) ─0─▶ (2) ─1─▶ (3) ─1─▶ ((4))
-   ```
+1. **等价 NFA 与最简 DFA 标准图**（NFA 初态 `0`、终态 `4`）：
+
+<figure class="cp-card">
+<figcaption class="cp-card-head"><span class="cp-card-title">图 1-7：0(1 | 0)*011 的 NFA 与最简 DFA</span><span class="cp-card-sub">2025 秋 Q1.1 标准答案图（5 状态已最简）</span></figcaption>
+<div class="cp-scroll">
+<svg viewBox="0 0 780 324" class="cp-svg" role="img" aria-label="0(1|0)*011 的 NFA 与最简 DFA 标准图">
+  <defs>
+    <marker id="cp4-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--fg)"/>
+    </marker>
+    <marker id="cp4-arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--c1)"/>
+    </marker>
+    <marker id="cp4-arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--c2)"/>
+    </marker>
+  </defs>
+
+  <text x="16" y="20" class="cp-lbl-1">（1）等价 NFA：0(1 | 0)*011</text>
+  <line x1="36" y1="74" x2="82" y2="74" class="cp-edge-1" marker-end="url(#cp4-arr1)"/>
+  <circle cx="105" cy="74" r="20" class="cp-st-start"/>
+  <text x="105" y="79" text-anchor="middle" class="cp-st-t">0</text>
+  <line x1="125" y1="74" x2="218" y2="74" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="162" y="57" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="171" y="69" text-anchor="middle" class="cp-lbl">0</text>
+  <path d="M 228,56 C 216,20 264,20 252,55" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="223" y="19" width="34" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="240" y="31" text-anchor="middle" class="cp-lbl">0, 1</text>
+  <circle cx="240" cy="74" r="20" class="cp-st"/>
+  <text x="240" y="79" text-anchor="middle" class="cp-st-t">1</text>
+  <line x1="260" y1="74" x2="353" y2="74" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="298" y="57" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="307" y="69" text-anchor="middle" class="cp-lbl">0</text>
+  <circle cx="375" cy="74" r="20" class="cp-st"/>
+  <text x="375" y="79" text-anchor="middle" class="cp-st-t">2</text>
+  <line x1="395" y1="74" x2="488" y2="74" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="433" y="57" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="442" y="69" text-anchor="middle" class="cp-lbl">1</text>
+  <circle cx="510" cy="74" r="20" class="cp-st"/>
+  <text x="510" y="79" text-anchor="middle" class="cp-st-t">3</text>
+  <line x1="530" y1="74" x2="623" y2="74" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="568" y="57" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="577" y="69" text-anchor="middle" class="cp-lbl">1</text>
+  <circle cx="645" cy="74" r="20" class="cp-st-acc"/>
+  <circle cx="645" cy="74" r="15.5" class="cp-st-acc-in"/>
+  <text x="645" y="79" text-anchor="middle" class="cp-st-t">4</text>
+
+  <line x1="16" y1="112" x2="764" y2="112" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <text x="16" y="134" class="cp-lbl-1">（2）最简 DFA（A={0}, B={1}, C={1,2}, D={1,3}, E={1,4}）</text>
+  <path d="M 645,214 C 645,134 252,134 252,216" class="cp-edge-2" marker-end="url(#cp4-arr2)"/>
+  <rect x="441" y="144" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="450" y="156" text-anchor="middle" class="cp-lbl-2">1</text>
+  <path d="M 226,218 C 210,185 246,182 238,214" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="219" y="176" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="228" y="188" text-anchor="middle" class="cp-lbl">1</text>
+  <path d="M 364,217 C 352,184 398,184 386,216" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="366" y="176" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="375" y="188" text-anchor="middle" class="cp-lbl">0</text>
+  <path d="M 500,253 Q 442,286 386,253" class="cp-edge-1" marker-end="url(#cp4-arr1)"/>
+  <rect x="433" y="261" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="442" y="273" text-anchor="middle" class="cp-lbl-1">0</text>
+  <path d="M 636,254 Q 510,328 380,256" class="cp-edge-1" marker-end="url(#cp4-arr1)"/>
+  <rect x="501" y="286" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="510" y="298" text-anchor="middle" class="cp-lbl-1">0</text>
+
+  <line x1="36" y1="236" x2="82" y2="236" class="cp-edge-1" marker-end="url(#cp4-arr1)"/>
+  <circle cx="105" cy="236" r="20" class="cp-st-start"/>
+  <text x="105" y="241" text-anchor="middle" class="cp-st-t">A</text>
+  <line x1="125" y1="236" x2="218" y2="236" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="162" y="219" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="171" y="231" text-anchor="middle" class="cp-lbl">0</text>
+  <circle cx="240" cy="236" r="20" class="cp-st"/>
+  <text x="240" y="241" text-anchor="middle" class="cp-st-t">B</text>
+  <line x1="260" y1="236" x2="353" y2="236" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="298" y="219" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="307" y="231" text-anchor="middle" class="cp-lbl">0</text>
+  <circle cx="375" cy="236" r="20" class="cp-st"/>
+  <text x="375" y="241" text-anchor="middle" class="cp-st-t">C</text>
+  <line x1="395" y1="236" x2="488" y2="236" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="433" y="219" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="442" y="231" text-anchor="middle" class="cp-lbl">1</text>
+  <circle cx="510" cy="236" r="20" class="cp-st"/>
+  <text x="510" y="241" text-anchor="middle" class="cp-st-t">D</text>
+  <line x1="530" y1="236" x2="623" y2="236" class="cp-edge" marker-end="url(#cp4-arr)"/>
+  <rect x="568" y="219" width="18" height="16" rx="2" class="cp-lbl-bg"/>
+  <text x="577" y="231" text-anchor="middle" class="cp-lbl">1</text>
+  <circle cx="645" cy="236" r="20" class="cp-st-acc"/>
+  <circle cx="645" cy="236" r="15.5" class="cp-st-acc-in"/>
+  <text x="645" y="241" text-anchor="middle" class="cp-st-t">E</text>
+</svg>
+</div>
+</figure>
 2. **子集构造表**：
 
    | DFA 状态 | 对应的 NFA 子集 $I$ | 输入 `0` 后 $I_0$ | 输入 `1` 后 $I_1$ | 是否终态（含 4） |
