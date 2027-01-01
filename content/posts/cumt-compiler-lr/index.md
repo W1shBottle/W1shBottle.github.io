@@ -1,10 +1,10 @@
 ---
-title: "cumt编译技术期末考速通笔记（3）｜自底向上语法分析 LR(0) 与 SLR(1)"
-description: "编译技术模块（3）LR(0) 与 SLR(1) 篇：系统梳理拓广文法、LR(0) 项目集规范族与活前缀 DFA、移进-归约与归约-归约冲突判别、LR(0) 与 SLR(1) 分析表填法对比及五列分析过程，配 3 张标准矢量 DFA 图与随堂题 P3、2025 真题 Q3、复习 PPT P18 完整精讲。"
+title: "cumt编译技术期末考速通笔记（3）｜自底向上语法分析 LR(0) / SLR(1) / LR(1) / LALR(1)"
+description: "编译技术模块（3），完整覆盖 LR(0)、SLR(1)、LR(1) 与 LALR(1)：拓广文法、活前缀 DFA、移进-归约与归约-归约冲突、展望符 FIRST(βa) 计算、同心项目集合并、分析表填法对比及五列分析过程，配 4 张标准矢量 DFA 图与随堂题 P3、2025 Q3、2022 Q5 及复习 PPT P18/P19 精讲。"
 date: 2026-12-30T23:05:00+08:00
-lastmod: 2027-01-01T16:48:00+08:00
+lastmod: 2027-01-01T17:00:00+08:00
 draft: false
-tags: ["CUMT", "编译技术", "期末复习", "LR(0)", "SLR(1)", "语法分析"]
+tags: ["CUMT", "编译技术", "期末复习", "LR(0)", "SLR(1)", "LR(1)", "LALR(1)", "语法分析"]
 math: true
 learning_series: "cumt-compiler-final"
 series_title: "cumt编译技术期末考速通笔记"
@@ -67,6 +67,7 @@ font-size: 0.88rem;
 .lr-bg-r { font-size: 11.5px; font-weight: 700; fill: var(--c1); }
 .lr-item { font-size: 12px; font-weight: 500; fill: var(--fg); }
 .lr-item-hl { font-size: 12px; font-weight: 700; fill: var(--c2); }
+.lr-la { font-weight: 700; fill: var(--c2); }
 .lr-edge { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .lr-edge-nt { fill: none; stroke: var(--c1); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .lr-lbl-bg { fill: var(--bg); fill-opacity: 0.96; }
@@ -78,7 +79,7 @@ font-size: 0.88rem;
 }
 </style>
 
-本模块对应期末试卷的**自底向上 LR 语法分析大题（15～20 分）**，先完整覆盖 **LR(0) 与 SLR(1)** 全流程（LR(1) 与 LALR(1) 后续补充）。考场解题是一条完全固定的 **6 步流水线**：
+本模块对应期末试卷的**自底向上 LR 语法分析大题（15～20 分）**，完整覆盖 **LR(0)、SLR(1)、LR(1) 与 LALR(1)** 全流程。考场解题是一条完全固定的 **6 步流水线**：
 
 > **拓广编号 → 求闭包画活前缀 DFA → 扫冲突算 FOLLOW → 判别文法类别 → 填 ACTION / GOTO 分析表 → 走五列分析过程**
 
@@ -523,12 +524,211 @@ $$
    - 求 `FOLLOW(S)`：由 `(0) S' → S` 得 `#`，由 `(1) S → bRST` 得 `FIRST(T) = {f}`，故 `FOLLOW(S) = {f, #}`。
    - `{b} ∩ FOLLOW(S) = {b} ∩ {f, #} = ∅`，冲突可解决 $\implies$ **是 SLR(1) 文法**（面临 `b` 移进，面临 `f, #` 按 `r2` 归约）。
 
-## 6 考场防错红线清单（兼 LR(1) 预告）
+## 6 LR(1) 与 LALR(1) 完整精讲
+
+### 6.1 LR(1) 与 SLR(1) 的 2 个核心区别
+
+1. **求闭包时多带一个“展望符”（向前看符号）**：
+   见到 $[A \to \alpha \cdot B\beta,\; a]$ 时，展开 $B \to \cdot \gamma$ 的新展望符为 **$\text{FIRST}(\beta a)$**：
+   - 先看**当前这一条规则里**紧跟在 $B$ 后面的 $\beta$ 开头能吐出什么终结符；
+   - **只有当 $\beta$ 为空或 $\beta \Rightarrow^* \varepsilon$ 时**，才继承外层的 $a$。
+   - **区别**：SLR(1) 看全局的 $\text{FOLLOW}(B)$（容易混入别处跟在 $B$ 后面的无关符号）；LR(1) 只看**当前上下文**的 $\text{FIRST}(\beta a)$，精准得多。
+2. **填归约格时更精准**：
+   归约项目 $[B \to \alpha\cdot,\; a]$ **只把 `rk` 填在展望符 $a$ 对应的那一列**，不再看全局 `FOLLOW(B)`。
+
+### 6.2 母题精讲 4：2022 秋真题（$S \to BB,\ B \to aB \mid b$）
+
+> **拓广文法**：`(0) S'→S`、`(1) S→BB`、`(2) B→aB`、`(3) B→b`。要求构造 LR(1) 活前缀 DFA 与分析表，给出 `abb#` 的五列分析过程，并判断是否也是 LALR(1) 文法。
+
+1. **手算 LR(1) 项目集规范族（10 状态，重点盯展望符来源）**：
+   - **$I_0$**（从 `[S' → ·S, #]` 起步）：`S` 后 $\beta=\varepsilon$ 得 `[S → ·BB, #]`；**第 1 个 `B`** 后 $\beta=B$，$\text{FIRST}(B\#) = \{a, b\}$ $\implies$ 拉进 `[B → ·aB, a/b]`、`[B → ·b, a/b]`。
+   - **$I_1 = GO(I_0, S)$**：`{ [S' → S·, #] }`（接受态 `acc`）。
+   - **$I_2 = GO(I_0, B)$**（核心 `[S → B·B, #]`）：**第 2 个 `B`** 后 $\beta=\varepsilon$，直接继承 `#` $\implies$ `{ [S → B·B, #], [B → ·aB, #], [B → ·b, #] }`。
+   - **上路（展望符 `a/b`）**：
+     - $I_3 = GO(I_0, a) = \{ [B \to a\cdot B, a/b],\; [B \to \cdot aB, a/b],\; [B \to \cdot b, a/b] \}$（$GO(I_3, a) = I_3$ 自环）
+     - $I_4 = GO(I_0, b) = GO(I_3, b) = \{ [B \to b\cdot, a/b] \}$（`r3`，仅填 `a, b` 列）
+     - $I_8 = GO(I_3, B) = \{ [B \to aB\cdot, a/b] \}$（`r2`，仅填 `a, b` 列）
+   - **下路（展望符 `#`）**：
+     - $I_5 = GO(I_2, B) = \{ [S \to BB\cdot, \#] \}$（`r1`，仅填 `#` 列）
+     - $I_6 = GO(I_2, a) = \{ [B \to a\cdot B, \#],\; [B \to \cdot aB, \#],\; [B \to \cdot b, \#] \}$（$GO(I_6, a) = I_6$ 自环）
+     - $I_7 = GO(I_2, b) = GO(I_6, b) = \{ [B \to b\cdot, \#] \}$（`r3`，仅填 `#` 列）
+     - $I_9 = GO(I_6, B) = \{ [B \to aB\cdot, \#] \}$（`r2`，仅填 `#` 列）
+
+<figure class="cp-card">
+<figcaption class="cp-card-head"><span class="cp-card-title">图 3-4：文法 S → BB, B → aB | b 的 10 状态 LR(1) 活前缀 DFA</span><span class="cp-card-sub">2022 秋真题标准答案图（含 LALR(1) 同心合并组标注）</span></figcaption>
+<div class="cp-scroll">
+<svg viewBox="0 0 880 432" class="cp-svg" role="img" aria-label="文法 S→BB, B→aB|b 的 10 状态 LR(1) DFA">
+<defs>
+<marker id="lr4-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--fg)"/></marker>
+<marker id="lr4-arr-nt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--c1)"/></marker>
+</defs>
+<line x1="6" y1="194" x2="36" y2="194" class="lr-edge-nt" marker-end="url(#lr4-arr-nt)"/>
+<path d="M 140,132 L 252,48" class="lr-edge-nt" marker-end="url(#lr4-arr-nt)"/>
+<rect x="184" y="79" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="194" y="92" text-anchor="middle" class="lr-lbl-nt">S</text>
+<path d="M 188,158 L 430,108" class="lr-edge" marker-end="url(#lr4-arr)"/>
+<rect x="298" y="122" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="308" y="135" text-anchor="middle" class="lr-lbl">a</text>
+<path d="M 188,180 C 370,180 560,180 696,144" class="lr-edge" marker-end="url(#lr4-arr)"/>
+<rect x="444" y="168" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="454" y="181" text-anchor="middle" class="lr-lbl">b</text>
+<path d="M 188,228 L 252,262" class="lr-edge-nt" marker-end="url(#lr4-arr-nt)"/>
+<rect x="210" y="236" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="220" y="249" text-anchor="middle" class="lr-lbl-nt">B</text>
+<path d="M 482,56 C 466,22 540,22 524,55" class="lr-edge" marker-end="url(#lr4-arr)"/>
+<rect x="493" y="20" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="503" y="33" text-anchor="middle" class="lr-lbl">a</text>
+<path d="M 578,86 L 696,54" class="lr-edge-nt" marker-end="url(#lr4-arr-nt)"/>
+<rect x="628" y="61" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="638" y="74" text-anchor="middle" class="lr-lbl-nt">B</text>
+<path d="M 578,124 L 696,134" class="lr-edge" marker-end="url(#lr4-arr)"/>
+<rect x="628" y="119" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="638" y="132" text-anchor="middle" class="lr-lbl">b</text>
+<line x1="322" y1="318" x2="322" y2="346" class="lr-edge-nt" marker-end="url(#lr4-arr-nt)"/>
+<rect x="328" y="324" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="338" y="337" text-anchor="middle" class="lr-lbl-nt">B</text>
+<line x1="390" y1="238" x2="696" y2="238" class="lr-edge" marker-end="url(#lr4-arr)"/>
+<rect x="530" y="220" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="540" y="233" text-anchor="middle" class="lr-lbl">b</text>
+<path d="M 390,294 L 444,320" class="lr-edge" marker-end="url(#lr4-arr)"/>
+<rect x="408" y="299" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="418" y="312" text-anchor="middle" class="lr-lbl">a</text>
+<path d="M 490,376 C 474,406 552,406 536,377" class="lr-edge" marker-end="url(#lr4-arr)"/>
+<rect x="503" y="388" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="513" y="401" text-anchor="middle" class="lr-lbl">a</text>
+<path d="M 582,306 L 696,250" class="lr-edge" marker-end="url(#lr4-arr)"/>
+<rect x="630" y="268" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="640" y="281" text-anchor="middle" class="lr-lbl">b</text>
+<line x1="582" y1="330" x2="696" y2="330" class="lr-edge-nt" marker-end="url(#lr4-arr-nt)"/>
+<rect x="628" y="312" width="20" height="17" rx="3" class="lr-lbl-bg"/>
+<text x="638" y="325" text-anchor="middle" class="lr-lbl-nt">B</text>
+<rect x="38" y="132" width="150" height="124" class="lr-box"/>
+<line x1="38" y1="156" x2="188" y2="156" class="lr-head"/>
+<text x="49" y="149" class="lr-st">I₀</text>
+<text x="177" y="149" text-anchor="end" class="lr-bg-r">初态</text>
+<text x="49" y="177" class="lr-item mono">S'→·S, <tspan class="lr-la">#</tspan></text>
+<text x="49" y="198" class="lr-item mono">S →·BB, <tspan class="lr-la">#</tspan></text>
+<text x="49" y="219" class="lr-item mono">B →·aB, <tspan class="lr-la">a/b</tspan></text>
+<text x="49" y="240" class="lr-item mono">B →·b, <tspan class="lr-la">a/b</tspan></text>
+<rect x="254" y="16" width="128" height="60" class="lr-box-a"/>
+<line x1="254" y1="40" x2="382" y2="40" class="lr-head"/>
+<text x="265" y="33" class="lr-st">I₁</text>
+<text x="371" y="33" text-anchor="end" class="lr-bg-a">acc</text>
+<text x="265" y="63" class="lr-item mono">S'→S·, <tspan class="lr-la">#</tspan></text>
+<rect x="432" y="56" width="146" height="102" class="lr-box-r"/>
+<line x1="432" y1="80" x2="578" y2="80" class="lr-head"/>
+<text x="443" y="73" class="lr-st">I₃</text>
+<text x="567" y="73" text-anchor="end" class="lr-bg-r">同心组 A</text>
+<text x="443" y="102" class="lr-item mono">B→a·B, <tspan class="lr-la">a/b</tspan></text>
+<text x="443" y="123" class="lr-item mono">B→·aB, <tspan class="lr-la">a/b</tspan></text>
+<text x="443" y="144" class="lr-item mono">B→·b, <tspan class="lr-la">a/b</tspan></text>
+<rect x="698" y="22" width="142" height="58" class="lr-box-c"/>
+<line x1="698" y1="46" x2="840" y2="46" class="lr-head"/>
+<text x="709" y="39" class="lr-st">I₈</text>
+<text x="829" y="39" text-anchor="end" class="lr-bg-c">r2 · 同心 C</text>
+<text x="709" y="67" class="lr-item mono">B→aB·, <tspan class="lr-la">a/b</tspan></text>
+<rect x="698" y="108" width="142" height="58" class="lr-box-r"/>
+<line x1="698" y1="132" x2="840" y2="132" class="lr-head"/>
+<text x="709" y="125" class="lr-st">I₄</text>
+<text x="829" y="125" text-anchor="end" class="lr-bg-r">r3 · 同心 B</text>
+<text x="709" y="153" class="lr-item mono">B→b·, <tspan class="lr-la">a/b</tspan></text>
+<rect x="254" y="218" width="136" height="100" class="lr-box"/>
+<line x1="254" y1="242" x2="390" y2="242" class="lr-head"/>
+<text x="265" y="235" class="lr-st">I₂</text>
+<text x="265" y="264" class="lr-item mono">S→B·B, <tspan class="lr-la">#</tspan></text>
+<text x="265" y="285" class="lr-item mono">B→·aB, <tspan class="lr-la">#</tspan></text>
+<text x="265" y="306" class="lr-item mono">B→·b, <tspan class="lr-la">#</tspan></text>
+<rect x="254" y="348" width="136" height="58" class="lr-box"/>
+<line x1="254" y1="372" x2="390" y2="372" class="lr-head"/>
+<text x="265" y="365" class="lr-st">I₅</text>
+<text x="379" y="365" text-anchor="end" class="lr-bg-r">r1</text>
+<text x="265" y="393" class="lr-item mono">S→BB·, <tspan class="lr-la">#</tspan></text>
+<rect x="446" y="276" width="136" height="100" class="lr-box-r"/>
+<line x1="446" y1="300" x2="582" y2="300" class="lr-head"/>
+<text x="457" y="293" class="lr-st">I₆</text>
+<text x="571" y="293" text-anchor="end" class="lr-bg-r">同心组 A</text>
+<text x="457" y="322" class="lr-item mono">B→a·B, <tspan class="lr-la">#</tspan></text>
+<text x="457" y="343" class="lr-item mono">B→·aB, <tspan class="lr-la">#</tspan></text>
+<text x="457" y="364" class="lr-item mono">B→·b, <tspan class="lr-la">#</tspan></text>
+<rect x="698" y="210" width="142" height="58" class="lr-box-r"/>
+<line x1="698" y1="234" x2="840" y2="234" class="lr-head"/>
+<text x="709" y="227" class="lr-st">I₇</text>
+<text x="829" y="227" text-anchor="end" class="lr-bg-r">r3 · 同心 B</text>
+<text x="709" y="255" class="lr-item mono">B→b·, <tspan class="lr-la">#</tspan></text>
+<rect x="698" y="300" width="142" height="58" class="lr-box-c"/>
+<line x1="698" y1="324" x2="840" y2="324" class="lr-head"/>
+<text x="709" y="317" class="lr-st">I₉</text>
+<text x="829" y="317" text-anchor="end" class="lr-bg-c">r2 · 同心 C</text>
+<text x="709" y="345" class="lr-item mono">B→aB·, <tspan class="lr-la">#</tspan></text>
+<line x1="16" y1="414" x2="864" y2="414" stroke="var(--border)" stroke-width="1"/>
+<text x="440" y="428" text-anchor="middle" class="lr-legend">LALR(1) 同心合并：I₃+I₆ → I₃₆（组 A）　I₄+I₇ → I₄₇（组 B）　I₈+I₉ → I₈₉（组 C）　合并后 10 态缩为 7 态且无冲突</text>
+</svg>
+</div>
+</figure>
+
+2. **LR(1) 分析表**（无任何冲突 $\implies$ **是 LR(1) 文法**）：
+
+| 状态 | `a` | `b` | `#` | `S` | `B` |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **0** | `S3` | `S4` | | `1` | `2` |
+| **1** | | | `acc` | | |
+| **2** | `S6` | `S7` | | | `5` |
+| **3** | `S3` | `S4` | | | `8` |
+| **4** | `r3` | `r3` | | | |
+| **5** | | | `r1` | | |
+| **6** | `S6` | `S7` | | | `9` |
+| **7** | | | `r3` | | |
+| **8** | `r2` | `r2` | | | |
+| **9** | | | `r2` | | |
+
+3. **输入串 `abb#` 的八步五列分析过程**：
+
+| 步骤 | 状态栈 | 符号栈 | 剩余输入串 | 动作说明 |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `0` | `#` | `abb#` | `ACTION[0, a] = S3`：移进 `a`，状态 `3` 入栈 |
+| 2 | `0 3` | `#a` | `bb#` | `ACTION[3, b] = S4`：移进 `b`，状态 `4` 入栈 |
+| 3 | `0 3 4` | `#ab` | `b#` | `ACTION[4, b] = r3`（`B→b`）：各弹 1 个，压 `B`，查 `GOTO[3, B] = 8` |
+| 4 | `0 3 8` | `#aB` | `b#` | `ACTION[8, b] = r2`（`B→aB`）：各弹 2 个，压 `B`，查 `GOTO[0, B] = 2` |
+| 5 | `0 2` | `#B` | `b#` | `ACTION[2, b] = S7`：移进 `b`，状态 `7` 入栈 |
+| 6 | `0 2 7` | `#Bb` | `#` | `ACTION[7, #] = r3`（`B→b`）：各弹 1 个，压 `B`，查 `GOTO[2, B] = 5` |
+| 7 | `0 2 5` | `#BB` | `#` | `ACTION[5, #] = r1`（`S→BB`）：各弹 2 个，压 `S`，查 `GOTO[0, S] = 1` |
+| 8 | `0 1` | `#S` | `#` | `ACTION[1, #] = acc`：**接受（分析成功）** |
+
+### 6.3 LALR(1) 同心合并与归约-归约冲突
+
+- **合并规则**：找出 LR(1) 项目集中**左半核心项目完全相同、仅展望符不同**的状态（同心项目集），合并为一个状态并将展望符取并集。
+- 本题合并 3 组：`I₃+I₆ → I₃₆`、`I₄+I₇ → I₄₇`、`I₈+I₉ → I₈₉`，10 状态直接瘦身为 **7 状态 LALR(1) 分析表**（无冲突 $\implies$ **也是 LALR(1) 文法**）：
+
+| 状态 | `a` | `b` | `#` | `S` | `B` |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **0** | `S36` | `S47` | | `1` | `2` |
+| **1** | | | `acc` | | |
+| **2** | `S36` | `S47` | | | `5` |
+| **36** | `S36` | `S47` | | | `89` |
+| **47** | `r3` | `r3` | `r3` | | |
+| **5** | | | `r1` | | |
+| **89** | `r2` | `r2` | `r2` | | |
+
+> **考场必背结论（归约-归约冲突）**：LALR(1) 合并同心集**绝不会产生新的移进-归约冲突**，**只可能产生新的归约-归约冲突**！例如两个本来不冲突的状态 $\{[B\to c\cdot, a], [C\to c\cdot, b]\}$ 与 $\{[B\to c\cdot, b], [C\to c\cdot, a]\}$ 合并后变成 $\{[B\to c\cdot, a/b], [C\to c\cdot, a/b]\}$，面对 `a` 或 `b` 均不知道该归约为 `B` 还是 `C`，此时该文法是 LR(1) 但**不是 LALR(1)**。
+
+### 6.4 复习 PPT P19 对照速览（$A \to (A) \mid a$）
+
+拓广文法：`(0) S'→A`、`(1) A→(A)`、`(2) A→a`。对比 SLR(1) 与 LR(1) 的活前缀 DFA 规模：
+
+| 对比维度 | SLR(1)（LR(0) 核心） | LR(1) |
+| :--- | :--- | :--- |
+| 状态总数 | **6 个**（`I₀ ~ I₅`） | **10 个**（`I₀ ~ I₉`） |
+| 关键区分 | 不区分外层与括号内上下文 | 外层展望符为 `#`，括号内展望符为 `)` |
+| 状态映射 | 无同心拆分 | 合并 4 对同心集（`I₂+I₅`、`I₃+I₆`、`I₄+I₈`、`I₇+I₉`）即回到 6 态 |
+| 冲突情况 | 无冲突（实为 LR(0)） | 无冲突（也是 LALR(1)） |
+
+## 7 考场防错红线清单
 
 1. **先拓广再编号**：必须补上 `(0) S' → 原开始符`，其余产生式依次编 `(1), (2), ...`。
 2. **空产生式写法**：$A \to \varepsilon$ 只能写成 `A → ·`（直接算归约项目），绝不能写成 `A → ·ε`；归约时右部长度 `m = 0`，**不弹栈**。
 3. **`CLOSURE` 展开彻底**：点后只要遇到大写字母，必须把它的全部产生式（包括嵌套的新大写字母）一次拉齐，否则整个 DFA 都会少态。
 4. **待约项不是移进项**：`·S` / `·A` 等点后跟大写字母的项目**不参与移进-归约冲突**。
-5. **SLR(1) 归约格别填满**：归约项 `rk` 只能填在 `FOLLOW(左部)` 对应的列，不能照搬 LR(0) 填满整行；`acc` **只填在 `#` 列**。
-6. **归约查 `GOTO` 看新栈顶**：弹完 `m` 个状态后，用**新露出来的状态栈顶 `t`** 查 `GOTO[t, 左部]`，绝不能拿刚弹掉的旧栈顶查表。
-7. **什么时候升级到 LR(1)？** 若某个冲突态的 `移进集 ∩ FOLLOW ≠ ∅` 或两条归约项的 `FOLLOW` 有交集，SLR(1) 就无能为力了，此时必须在项目里加上**向前看符号（展望符）**升级为 **LR(1) / LALR(1)**（本篇后续继续补充）。
+5. **三类归约填列口诀**：**LR(0)** 无脑填满整行；**SLR(1)** 只填 `FOLLOW(左部)`；**LR(1)** 只填该项目自带的**展望符**那一列；`acc` 永远**只填在 `#` 列**。
+6. **LR(1) 展望符别混 `FOLLOW`**：展开 `[A → α·Bβ, a]` 时，新展望符是**当前规则内的 `FIRST(βa)`**；只有 `β` 为空或能推空时才继承 `a`。
+7. **LALR(1) 合并只查归约-归约冲突**：同心合并不会引入移进-归约冲突，只需盯住含 $\ge 2$ 条归约项目的合并状态是否撞车。
+8. **归约查 `GOTO` 看新栈顶**：弹完 `m` 个状态后，用**新露出来的状态栈顶 `t`** 查 `GOTO[t, 左部]`，绝不能拿刚弹掉的旧栈顶查表。
