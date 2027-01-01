@@ -2,7 +2,7 @@
 title: "cumt编译技术期末考速通笔记（2）｜自顶向下语法分析 LL(1) 与递归下降"
 description: "编译技术模块（2），系统梳理消除直接与间接左递归、提取左公因子、FIRST/FOLLOW 与 SELECT 集、四步画 LL(1) 预测分析表、符号栈逆序压栈推演与递归下降伪代码，附随堂题 P6 及 2021/2022/2024 校内真题精讲与避坑纠正。"
 date: 2026-12-30T10:15:00+08:00
-lastmod: 2026-12-30T10:25:00+08:00
+lastmod: 2027-01-01T16:48:00+08:00
 draft: false
 tags: ["CUMT", "编译技术", "期末复习", "LL(1)", "语法分析"]
 math: true
@@ -28,12 +28,14 @@ series_title: "cumt编译技术期末考速通笔记"
 把 $A$ 的产生式分成“左递归项（$\alpha_i$）”和“非左递归项（$\beta_j$）”两组：
 
 $$
-A \to A\alpha_1 \mid \dots \mid A\alpha_m \mid \beta_1 \mid \dots \mid \beta_n
-\quad\Longrightarrow\quad
+\begin{gathered}
+A \to A\alpha_1 \mid \dots \mid A\alpha_m \mid \beta_1 \mid \dots \mid \beta_n \\
+\Big\Downarrow \\
 \begin{cases}
 A \to \beta_1 A' \mid \dots \mid \beta_n A' \\
 A' \to \alpha_1 A' \mid \dots \mid \alpha_m A' \mid \varepsilon
 \end{cases}
+\end{gathered}
 $$
 
 **记忆口诀**：把原本打头的 $A$ 去掉，剩下的尾巴 $\alpha_i$ 丢进新的 $A'$ 末尾接 `A'` 再加 `| ε`；原本不含左递归的 $\beta_j$ 全部在末尾补 `A'`。
@@ -41,12 +43,15 @@ $$
 **经典例（算术表达式文法）**：
 
 $$
+\begin{gathered}
 \begin{cases}
 E \to E+T \mid T \\
 T \to T*F \mid F \\
 F \to (E) \mid i
 \end{cases}
-\quad\Longrightarrow\quad
+\\
+\Big\Downarrow
+\\
 \begin{cases}
 E \to TE' \\
 E' \to +TE' \mid \varepsilon \\
@@ -54,6 +59,7 @@ T \to FT' \\
 T' \to *FT' \mid \varepsilon \\
 F \to (E) \mid i
 \end{cases}
+\end{gathered}
 $$
 
 ### 1.3 消除间接左递归（2021 复习卷 Q4 完整示范）
@@ -123,7 +129,12 @@ $\text{FOLLOW}(B)$ 表示**在某个句型中可能紧跟在非终结符 $B$ 后
 给定文法：
 
 $$
-E \to TE', \quad E' \to +E \mid \varepsilon, \quad T \to FT', \quad T' \to T \mid \varepsilon, \quad F \to PF', \quad F' \to *F' \mid \varepsilon, \quad P \to (E) \mid a \mid b \mid \land
+\begin{aligned}
+E &\to TE', & E' &\to +E \mid \varepsilon \\
+T &\to FT', & T' &\to T \mid \varepsilon \\
+F &\to PF', & F' &\to *F' \mid \varepsilon \\
+P &\to (E) \mid a \mid b \mid \land
+\end{aligned}
 $$
 
 易错点在 $T' \to T \mid \varepsilon$（使 $T'$ 的 FIRST 含 $\text{FIRST}(T)$ 且可推空，进而导致 $F$ 后紧跟 $T'$ 时必须穿透）：
@@ -145,7 +156,11 @@ $$
 LL(1) 分析本质上是**站在路口偷看下一个输入字符，决定走哪条规则**。拿 C 语言声明语句 `char x, y;` 来演一遍：
 
 $$
-S \to \text{char}\ V\ ;, \qquad V \to \text{id}\ V', \qquad V' \to ,\ V \mid \varepsilon
+\begin{aligned}
+S &\to \text{char}\ V\ ; \\
+V &\to \text{id}\ V' \\
+V' &\to ,\ V \mid \varepsilon
+\end{aligned}
 $$
 
 已经吃掉 `char` 和 `x`，栈顶轮到 $V'$ 出场，它面前有两条路：`V' → , V` 和 `V' → ε`：
@@ -159,11 +174,13 @@ $$
 对每条单独产生式 $A \to \alpha$，它应该填进分析表哪些列，由 $\text{SELECT}(A \to \alpha)$ 决定：
 
 $$
-\text{SELECT}(A \to \alpha) =
-\begin{cases}
-\text{FIRST}(\alpha), & \text{若 } \alpha \not\Rightarrow^* \varepsilon \\[4pt]
-(\text{FIRST}(\alpha) \setminus \{\varepsilon\}) \cup \text{FOLLOW}(A), & \text{若 } \alpha \Rightarrow^* \varepsilon
+\begin{aligned}
+&\text{SELECT}(A \to \alpha) = \\
+&\begin{cases}
+\text{FIRST}(\alpha), & \alpha \not\Rightarrow^* \varepsilon \\[4pt]
+(\text{FIRST}(\alpha) \setminus \{\varepsilon\}) \cup \text{FOLLOW}(A), & \alpha \Rightarrow^* \varepsilon
 \end{cases}
+\end{aligned}
 $$
 
 ### 3.3 考场四步画表法（以 `char x, y;` 为例）

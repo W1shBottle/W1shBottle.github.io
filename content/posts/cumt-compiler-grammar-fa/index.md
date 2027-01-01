@@ -2,7 +2,7 @@
 title: "cumt编译技术期末考速通笔记（1）｜形式语言与有限自动机"
 description: "编译技术模块（1），覆盖编译总框与符号串集合运算、文法四元组、二义性证明、短语/句柄/活前缀、右线性文法与状态转换图、正规式逐步分裂法转 NFA/DFA/最小化完整手算。"
 date: 2026-12-16T22:25:00+08:00
-lastmod: 2026-12-30T10:55:00+08:00
+lastmod: 2027-01-01T16:48:00+08:00
 draft: false
 tags: ["CUMT", "编译技术", "期末复习", "自动机", "形式语言"]
 math: true
@@ -211,15 +211,28 @@ font-size: 0.88rem;
 
 文法：
 $$
-E \to T, \quad T \to E+T \mid F \mid iF, \quad F \to E* \mid P \mid (E), \quad P \to i
+\begin{aligned}
+E &\to T, & T &\to E+T \mid F \mid iF \\
+F &\to E* \mid P \mid (E), & P &\to i
+\end{aligned}
 $$
 
 选反例句子 `ii*`——因为规则 `T → iF` 在左边加 `i`、`F → E*` 在右边加 `*`，且 `E → T → F → E` 可绕圈，星号 `*` 既可以只绑在第二个 `i` 上（`i(i*)`），也可以绑在整个 `ii` 上（`(ii)*`）：
 
 - **最左推导 1（先吐左边的 `i`，再放右边的 `*`）**：
-  $$E \Rightarrow T \Rightarrow iF \Rightarrow iE* \Rightarrow iT* \Rightarrow iF* \Rightarrow iP* \Rightarrow ii*$$
+  $$
+\begin{aligned}
+E &\Rightarrow T \Rightarrow iF \Rightarrow iE* \Rightarrow iT* \\
+  &\Rightarrow iF* \Rightarrow iP* \Rightarrow ii*
+\end{aligned}
+$$
 - **最左推导 2（先放右边的 `*`，再吐左边的 `i`）**：
-  $$E \Rightarrow T \Rightarrow F \Rightarrow E* \Rightarrow T* \Rightarrow iF* \Rightarrow iP* \Rightarrow ii*$$
+  $$
+\begin{aligned}
+E &\Rightarrow T \Rightarrow F \Rightarrow E* \Rightarrow T* \\
+  &\Rightarrow iF* \Rightarrow iP* \Rightarrow ii*
+\end{aligned}
+$$
 
 两棵语法树结构明显不同（树 1 上层先分 `iF`，树 2 上层先走 `F → E*`），故该文法为二义性文法。
 
@@ -243,7 +256,10 @@ $$
 
 文法：
 $$
-S \to V, \quad V \to T \mid ViT, \quad T \to F \mid T+F, \quad F \to )V* \mid (
+\begin{aligned}
+S &\to V, & V &\to T \mid ViT \\
+T &\to F \mid T+F, & F &\to )V* \mid (
+\end{aligned}
 $$
 
 求句型 **`F + F i (`** 的短语、直接短语与句柄。
@@ -296,7 +312,10 @@ $$
 
 文法：
 $$
-E \to ET+ \mid T, \quad T \to TF* \mid F, \quad F \to FP\uparrow \mid P, \quad P \to E \mid i
+\begin{aligned}
+E &\to ET+ \mid T, & T &\to TF* \mid F \\
+F &\to FP\uparrow \mid P, & P &\to E \mid i
+\end{aligned}
 $$
 
 1. **最右推导**：$E \Rightarrow ET+ \Rightarrow ETF*+ \Rightarrow ETFP\uparrow*+ \Rightarrow ETFi\uparrow*+$
@@ -677,7 +696,10 @@ $$
 题目：将正规式 $((\varepsilon \mid a)b^*)^*$ 化为最简 DFA。
 
 $$
-(\varepsilon \mid a)b^* = b^* \mid ab^* \implies ((\varepsilon \mid a)b^*)^* = (b^* \mid ab^*)^* = (a \mid b)^*
+\begin{aligned}
+(\varepsilon \mid a)b^* &= b^* \mid ab^* \\
+((\varepsilon \mid a)b^*)^* &= (b^* \mid ab^*)^* = (a \mid b)^*
+\end{aligned}
 $$
 
 因此最简 DFA 只有 **1 个状态 $q_0$**（初态兼终态，读 `a, b` 均自环）。**注意**：若题面明确要求“**给出步骤 / 从 NFA 到 DFA 到简化 DFA**”（如 2025 秋 Q1.1 与随堂题 P2），必须老老实实写出 NFA、子集构造表和划分法步骤，不能直接跳画终图！

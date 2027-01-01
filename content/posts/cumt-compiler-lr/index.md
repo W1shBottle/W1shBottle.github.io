@@ -2,7 +2,7 @@
 title: "cumt编译技术期末考速通笔记（3）｜自底向上语法分析 LR(0) 与 SLR(1)"
 description: "编译技术模块（3）LR(0) 与 SLR(1) 篇：系统梳理拓广文法、LR(0) 项目集规范族与活前缀 DFA、移进-归约与归约-归约冲突判别、LR(0) 与 SLR(1) 分析表填法对比及五列分析过程，配 3 张标准矢量 DFA 图与随堂题 P3、2025 真题 Q3、复习 PPT P18 完整精讲。"
 date: 2026-12-30T23:05:00+08:00
-lastmod: 2026-12-30T23:05:00+08:00
+lastmod: 2027-01-01T16:48:00+08:00
 draft: false
 tags: ["CUMT", "编译技术", "期末复习", "LR(0)", "SLR(1)", "语法分析"]
 math: true
@@ -123,7 +123,10 @@ font-size: 0.88rem;
 当项目集 $I$ 存在冲突时，设 $T_{\text{shift}}$ 为 $I$ 中所有移进项目圆点后的终结符集合，各归约项左部为 $A_1, A_2, \dots$。若同时满足：
 
 $$
-T_{\text{shift}} \cap \text{FOLLOW}(A_i) = \varnothing \quad \text{且} \quad \text{FOLLOW}(A_i) \cap \text{FOLLOW}(A_j) = \varnothing \;\; (i \neq j)
+\begin{aligned}
+T_{\text{shift}} \cap \text{FOLLOW}(A_i) &= \varnothing \\
+\text{FOLLOW}(A_i) \cap \text{FOLLOW}(A_j) &= \varnothing \quad (i \neq j)
+\end{aligned}
 $$
 
 则该状态冲突可由 **SLR(1)** 完全解决；若任意项目集仍存在交集，则该文法不是 SLR(1) 文法，需要升级使用携带展望符的 **LR(1)**（或 LALR(1)）。
