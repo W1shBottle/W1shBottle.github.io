@@ -1,0 +1,38 @@
+<link rel="stylesheet" href="{{ "vendor/katex/katex.min.css" | relURL }}">
+<style>
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding: 0.25rem 0;
+    -webkit-overflow-scrolling: touch;
+  }
+</style>
+<script defer src="{{ "vendor/katex/katex.min.js" | relURL }}"></script>
+<script defer src="{{ "vendor/katex/contrib/auto-render.min.js" | relURL }}"></script>
+<script>
+  (function () {
+    var rendered = false;
+    function runKaTeX() {
+      if (rendered || typeof window.renderMathInElement !== "function") {
+        return;
+      }
+      rendered = true;
+      window.renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runKaTeX);
+    } else {
+      runKaTeX();
+    }
+    window.addEventListener("load", runKaTeX);
+  })();
+</script>
